@@ -30,8 +30,10 @@ lazy val client = project
     name := "sikopi-client",
     scalaJSUseMainModuleInitializer := true,
     Compile / mainClass := Some("sikopi.ui.Main"),
-    Compile / fastLinkJS / scalaJSLinkerOutputDirectory := (ThisBuild / baseDirectory).value / "server" / "static" / "js",
-    Compile / fullLinkJS / scalaJSLinkerOutputDirectory := (ThisBuild / baseDirectory).value / "server" / "static" / "js",
+    Compile / fastLinkJS / scalaJSLinkerOutputDirectory :=
+      (ThisBuild / baseDirectory).value / "server" / "static" / "js",
+    Compile / fullLinkJS / scalaJSLinkerOutputDirectory :=
+      (ThisBuild / baseDirectory).value / "server" / "static" / "js",
     libraryDependencies ++= Seq(
       "org.scala-js" %%% "scalajs-dom" % "2.8.1"
     )
@@ -44,6 +46,7 @@ lazy val server = project
     name := "sikopi-server",
     Compile / mainClass := Some("sikopi.Main"),
     run / fork := true,
+    run / javaHome := Some(file(sys.props("java.home"))), // server ikut pakai Java 21 seperti sbt
     run / baseDirectory := baseDirectory.value,
     (Compile / run) := (Compile / run).dependsOn(client / Compile / fastLinkJS).evaluated,
     libraryDependencies ++= Seq(

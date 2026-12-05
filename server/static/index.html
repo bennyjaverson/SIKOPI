@@ -7,7 +7,102 @@
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
-    <main id="app"></main>
+    <nav>
+      <div class="logo">SIKOPI<small>Gudang Pengepul Kopi</small></div>
+      <button data-page="dashboard">Dashboard</button>
+      <button data-page="penerimaan">Penerimaan Biji Kopi</button>
+      <button data-page="grading">Grading &amp; Harga</button>
+      <button data-page="stok">Manajemen Stok</button>
+    </nav>
+
+    <main>
+      <!-- ================= DASHBOARD ================= -->
+      <section id="dashboard" class="page">
+        <h2>Dashboard</h2>
+        <div class="kartu-grid">
+          <div class="kartu"><span>Petani terdaftar</span><b id="d-petani">-</b></div>
+          <div class="kartu"><span>Batch diterima</span><b id="d-batch">-</b></div>
+          <div class="kartu"><span>Menunggu grading</span><b id="d-belum">-</b></div>
+          <div class="kartu"><span>Total stok</span><b id="d-stok">-</b></div>
+          <div class="kartu"><span>Total pembelian</span><b id="d-pembelian">-</b></div>
+        </div>
+        <h3>Komposisi stok per grade</h3>
+        <table id="d-rekap"></table>
+      </section>
+
+      <!-- ================= PENERIMAAN ================= -->
+      <section id="penerimaan" class="page hidden">
+        <h2>Penerimaan Biji Kopi</h2>
+        <p id="pesan-penerimaan" class="pesan"></p>
+
+        <div class="dua-kolom">
+          <form id="form-petani" class="panel">
+            <h3>Tambah Petani</h3>
+            <label>Nama petani <input id="in-nama-petani" type="text" required /></label>
+            <button type="submit">Simpan Petani</button>
+          </form>
+
+          <form id="form-batch" class="panel">
+            <h3>Catat Batch Penerimaan</h3>
+            <label>Petani <select id="in-petani" required></select></label>
+            <label>Tanggal <input id="in-tanggal" type="date" required /></label>
+            <label>Berat (kg) <input id="in-berat" type="number" step="0.01" min="0" required /></label>
+            <label>Kadar air (%) <input id="in-air" type="number" step="0.01" min="0" required /></label>
+            <label>Nilai cacat (per 300 g) <input id="in-cacat" type="number" step="0.25" min="0" required /></label>
+            <label>Kadar kotoran (%) <input id="in-kotoran" type="number" step="0.01" min="0" required /></label>
+            <label>Ukuran biji
+              <select id="in-ukuran">
+                <option>Besar</option>
+                <option selected>Sedang</option>
+                <option>Kecil</option>
+              </select>
+            </label>
+            <div id="preview" class="preview"></div>
+            <button type="submit">Simpan Batch</button>
+          </form>
+        </div>
+
+        <h3>Daftar Petani</h3>
+        <table id="tabel-petani"></table>
+        <h3>Daftar Batch Penerimaan</h3>
+        <table id="tabel-batch"></table>
+      </section>
+
+      <!-- ================= GRADING ================= -->
+      <section id="grading" class="page hidden">
+        <h2>Grading &amp; Penetapan Harga</h2>
+        <p id="pesan-grading" class="pesan"></p>
+
+        <h3>Batch menunggu grading</h3>
+        <table id="tabel-belum"></table>
+
+        <h3>Hasil grading</h3>
+        <table id="tabel-hasil"></table>
+
+        <h3>Aturan harga per kg</h3>
+        <table id="tabel-aturan"></table>
+      </section>
+
+      <!-- ================= STOK ================= -->
+      <section id="stok" class="page hidden">
+        <h2>Manajemen Stok</h2>
+        <p id="pesan-stok" class="pesan"></p>
+
+        <form id="form-filter" class="panel filter">
+          <label>Grade <select id="f-grade"></select></label>
+          <label>Dari <input id="f-dari" type="date" /></label>
+          <label>Sampai <input id="f-sampai" type="date" /></label>
+          <button type="submit">Tampilkan</button>
+        </form>
+
+        <h3>Rekapitulasi per grade — total <span id="total-stok">0 kg</span></h3>
+        <table id="tabel-rekap"></table>
+
+        <h3>Detail stok per batch</h3>
+        <table id="tabel-stok"></table>
+      </section>
+    </main>
+
     <script src="/static/js/main.js" defer></script>
   </body>
 </html>

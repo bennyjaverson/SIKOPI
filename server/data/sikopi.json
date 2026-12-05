@@ -1,1 +1,55 @@
-{}
+{
+  "petani": [
+    {
+      "idPetani": "P001",
+      "nama": "Benny"
+    }
+  ],
+  "batch": [
+    {
+      "idBatch": "B001",
+      "idPetani": "P001",
+      "tanggal": "2026-12-05",
+      "beratKg": 40,
+      "fisik": {
+        "kadarAir": 6,
+        "nilaiCacat": 400,
+        "kadarKotoran": 3,
+        "ukuran": "Kecil"
+      }
+    },
+    {
+      "idBatch": "B002",
+      "idPetani": "P001",
+      "tanggal": "2026-12-05",
+      "beratKg": 100,
+      "fisik": {
+        "kadarAir": 12,
+        "nilaiCacat": 8,
+        "kadarKotoran": 0.5,
+        "ukuran": "Besar"
+      }
+    }
+  ],
+  "grading": [
+    {
+      "idBatch": "B001",
+      "grade": "Ditolak",
+      "hargaPerKg": 0,
+      "totalHarga": 0
+    },
+    {
+      "idBatch": "B002",
+      "grade": "Mutu1",
+      "hargaPerKg": 70000,
+      "totalHarga": 7000000
+    }
+  ],
+  "stok": [
+    {
+      "idBatch": "B002",
+      "grade": "Mutu1",
+      "beratKg": 100
+    }
+  ]
+}

@@ -27,3 +27,11 @@ object JsonStore:
     val tmp = path.resolveSibling(s"${path.getFileName}.tmp")
     Files.writeString(tmp, write(data, indent = 2), StandardCharsets.UTF_8)
     Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING)
+
+  /** Baca → ubah → tulis dalam satu kunci.
+    * f harus pure: data lama → (data baru, hasil). Efek samping hanya di sini. */
+  def ubah[A](f: DataSikopi => (DataSikopi, A)): A = synchronized:
+    val lama          = muat()
+    val (baru, hasil) = f(lama)
+    if baru != lama then simpan(baru)
+    hasil
