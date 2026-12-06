@@ -8,7 +8,14 @@ import Dom.*
 
 object HalamanDashboard:
 
+  private val headerRekap = List("Grade", "Total Berat", "Persentase", "Proporsi")
+
   def muat(): Unit =
+    pesan("pesan-dashboard", "", true)
+    el("d-stok").textContent      = "Memuat..."
+    el("d-pembelian").textContent = "Memuat..."
+    el("d-rekap").innerHTML       = tabelMemuat(headerRekap, "Memuat ringkasan gudang...")
+
     Api.get[Ringkasan]("/api/ringkasan")
       .zip(Api.get[RekapStok]("/api/stok/rekap"))
       .onComplete {
@@ -18,7 +25,24 @@ object HalamanDashboard:
           el("d-belum").textContent     = r.belumDigrading.toString
           el("d-stok").textContent      = Format.kg(r.totalStokKg)
           el("d-pembelian").textContent = Format.rupiah(r.totalPembelian)
-          el("d-rekap").innerHTML       = HalamanStok.tabelRekap(rekap)
+          el("btn-ke-grading").textContent =
+            if r.belumDigrading > 0 then s"Proses ${r.belumDigrading} Batch Sekarang"
+            else "Buka Modul Grading"
+          el("d-rekap").innerHTML = HalamanStok.tabelRekap(
+            rekap,
+            "Belum ada stok kopi di gudang. Catat kiriman di menu Penerimaan Biji Kopi lalu tetapkan mutunya di menu Grading & Harga."
+          )
         case Failure(e) =>
-          el("d-rekap").innerHTML = tabel(List("Gagal memuat"), List(List(e.getMessage)))
+          el("d-stok").textContent      = "0 kg"
+          el("d-pembelian").textContent = "Rp 0"
+          el("d-rekap").innerHTML = tabel(
+            headerRekap,
+            Nil,
+            "Ringkasan stok belum dapat ditampilkan karena koneksi ke server gagal."
+          )
+          pesan("pesan-dashboard", s"Gagal memuat ringkasan gudang (${e.getMessage}).", false, Some(() => muat()))
       }
+
+  def pasang(): Unit =
+    saatKlik(el("btn-muat-dashboard"))(_ => muat())
+    saatKlik(el("btn-ke-grading"))(_ => Main.buka("grading"))

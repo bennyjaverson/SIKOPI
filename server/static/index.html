@@ -3,105 +3,347 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SIKOPI</title>
+    <title>SIKOPI: Sistem Gudang Pengepul Kopi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Fraunces:opsz,wght@9..144,600;9..144,700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
-    <nav>
-      <div class="logo">SIKOPI<small>Gudang Pengepul Kopi</small></div>
-      <button data-page="dashboard">Dashboard</button>
-      <button data-page="penerimaan">Penerimaan Biji Kopi</button>
-      <button data-page="grading">Grading &amp; Harga</button>
-      <button data-page="stok">Manajemen Stok</button>
-    </nav>
+    <a class="lewati-konten" href="#konten-utama">Lewati ke konten utama</a>
 
-    <main>
-      <!-- ================= DASHBOARD ================= -->
-      <section id="dashboard" class="page">
-        <h2>Dashboard</h2>
-        <div class="kartu-grid">
-          <div class="kartu"><span>Petani terdaftar</span><b id="d-petani">-</b></div>
-          <div class="kartu"><span>Batch diterima</span><b id="d-batch">-</b></div>
-          <div class="kartu"><span>Menunggu grading</span><b id="d-belum">-</b></div>
-          <div class="kartu"><span>Total stok</span><b id="d-stok">-</b></div>
-          <div class="kartu"><span>Total pembelian</span><b id="d-pembelian">-</b></div>
-        </div>
-        <h3>Komposisi stok per grade</h3>
-        <table id="d-rekap"></table>
-      </section>
+    <aside class="bilah-sisi">
+      <header class="kepala-merek">
+        <h1 class="logo">SIKOPI</h1>
+        <p class="logo-sub">Gudang Pengepul Kopi</p>
+      </header>
 
-      <!-- ================= PENERIMAAN ================= -->
-      <section id="penerimaan" class="page hidden">
-        <h2>Penerimaan Biji Kopi</h2>
-        <p id="pesan-penerimaan" class="pesan"></p>
+      <nav aria-label="Menu modul gudang">
+        <button type="button" data-page="dashboard" class="aktif" aria-current="page">
+          <span class="nomor-menu" aria-hidden="true">01</span>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" data-page="penerimaan">
+          <span class="nomor-menu" aria-hidden="true">02</span>
+          <span>Penerimaan Biji Kopi</span>
+        </button>
+        <button type="button" data-page="grading">
+          <span class="nomor-menu" aria-hidden="true">03</span>
+          <span>Grading &amp; Harga</span>
+        </button>
+        <button type="button" data-page="stok">
+          <span class="nomor-menu" aria-hidden="true">04</span>
+          <span>Manajemen Stok</span>
+        </button>
+      </nav>
 
-        <div class="dua-kolom">
-          <form id="form-petani" class="panel">
-            <h3>Tambah Petani</h3>
-            <label>Nama petani <input id="in-nama-petani" type="text" required /></label>
-            <button type="submit">Simpan Petani</button>
+      <div class="kaki-bilah">
+        <p class="info-sni">Acuan uji mutu: SNI 01-2907-2008</p>
+      </div>
+    </aside>
+
+    <div class="area-kerja">
+      <main id="konten-utama" tabindex="-1">
+        <!-- ================= DASHBOARD ================= -->
+        <section id="dashboard" class="page" aria-labelledby="judul-dashboard">
+          <div class="kepala-halaman">
+            <div>
+              <h2 id="judul-dashboard">Ringkasan Gudang</h2>
+              <p class="subjudul-halaman">
+                Posisi stok kopi siap jual, akumulasi pembelian petani, dan antrean batch yang menunggu uji mutu.
+              </p>
+            </div>
+            <button type="button" id="btn-muat-dashboard" class="tombol-sekunder">
+              Segarkan Data
+            </button>
+          </div>
+
+          <div id="pesan-dashboard" class="pesan kosong" role="status" aria-live="polite"></div>
+
+          <div class="papan-ringkasan">
+            <div class="kartu-utama">
+              <div class="blok-utama">
+                <span class="label-metrik">Total stok gudang</span>
+                <strong id="d-stok" class="nilai-utama">Memuat...</strong>
+                <span class="catatan-metrik">Akumulasi biji kopi lolos sortasi</span>
+              </div>
+              <div class="blok-utama blok-pembelian">
+                <span class="label-metrik">Total nilai pembelian</span>
+                <strong id="d-pembelian" class="nilai-utama">Memuat...</strong>
+                <span class="catatan-metrik">Nilai transaksi batch tergrading</span>
+              </div>
+            </div>
+
+            <div class="kartu-antrean">
+              <div>
+                <span class="label-metrik">Menunggu grading</span>
+                <strong id="d-belum" class="nilai-antrean">0</strong>
+                <span class="catatan-metrik">Batch masuk belum ditetapkan mutunya</span>
+              </div>
+              <button type="button" id="btn-ke-grading" class="tombol-cair">
+                Buka Modul Grading
+              </button>
+            </div>
+
+            <div class="pita-sekunder">
+              <div class="item-sekunder">
+                <span class="label-metrik">Petani terdaftar</span>
+                <strong id="d-petani" class="nilai-sekunder">0</strong>
+              </div>
+              <div class="item-sekunder">
+                <span class="label-metrik">Total batch diterima</span>
+                <strong id="d-batch" class="nilai-sekunder">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="blok-bagian">
+            <h3>Komposisi Stok per Kelas Mutu</h3>
+            <div class="bungkus-tabel">
+              <table id="d-rekap" aria-label="Komposisi stok per kelas mutu"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PENERIMAAN ================= -->
+        <section id="penerimaan" class="page hidden" aria-labelledby="judul-penerimaan">
+          <div class="kepala-halaman">
+            <div>
+              <h2 id="judul-penerimaan">Penerimaan Biji Kopi</h2>
+              <p class="subjudul-halaman">
+                Daftarkan petani pemasok baru dan catat hasil uji fisik sampel 300 gram untuk setiap kiriman.
+              </p>
+            </div>
+          </div>
+
+          <div id="pesan-penerimaan" class="pesan kosong" role="status" aria-live="polite"></div>
+
+          <div class="dua-kolom">
+            <form id="form-petani" class="panel">
+              <h3>Tambah Petani</h3>
+              <p class="petunjuk-panel">Kode petani dibuat otomatis berurutan mulai P001.</p>
+              <div class="bidang">
+                <label for="in-nama-petani">Nama lengkap petani</label>
+                <input
+                  id="in-nama-petani"
+                  type="text"
+                  maxlength="100"
+                  placeholder="Ketik nama petani pemasok"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+              <button type="submit" id="btn-simpan-petani" class="tombol-cair">
+                Simpan Petani
+              </button>
+            </form>
+
+            <form id="form-batch" class="panel">
+              <h3>Catat Batch Penerimaan</h3>
+              <p class="petunjuk-panel">
+                Input persen memakai skala 0 sampai 100%. Syarat lulus SNI: kadar air maks. 12,5%, kadar kotoran maks. 0,5%, nilai cacat maks. 225.
+              </p>
+
+              <div class="grid-input">
+                <div class="bidang">
+                  <label for="in-petani">Petani pemasok</label>
+                  <select id="in-petani" required></select>
+                </div>
+
+                <div class="bidang">
+                  <label for="in-tanggal">Tanggal penerimaan</label>
+                  <input id="in-tanggal" type="date" required />
+                </div>
+
+                <div class="bidang">
+                  <label for="in-berat">Berat bersih (kg)</label>
+                  <input
+                    id="in-berat"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="Contoh: 50"
+                    required
+                  />
+                </div>
+
+                <div class="bidang">
+                  <label for="in-ukuran">Ukuran biji</label>
+                  <select id="in-ukuran">
+                    <option value="Besar">Besar</option>
+                    <option value="Sedang" selected>Sedang</option>
+                    <option value="Kecil">Kecil</option>
+                  </select>
+                </div>
+
+                <div class="bidang">
+                  <label for="in-air">Kadar air (%, skala 0 - 100)</label>
+                  <input
+                    id="in-air"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    placeholder="Contoh: 12 (lulus SNI maks. 12.5)"
+                    required
+                  />
+                </div>
+
+                <div class="bidang">
+                  <label for="in-cacat">Nilai cacat (per 300 g)</label>
+                  <input
+                    id="in-cacat"
+                    type="number"
+                    step="0.25"
+                    min="0"
+                    placeholder="Contoh: 10 (lulus SNI maks. 225)"
+                    required
+                  />
+                </div>
+
+                <div class="bidang bidang-penuh">
+                  <label for="in-kotoran">Kadar kotoran (%, skala 0 - 100)</label>
+                  <input
+                    id="in-kotoran"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    placeholder="Contoh: 0.3 (lulus SNI maks. 0.5)"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div id="preview" class="preview" aria-live="polite"></div>
+
+              <button type="submit" id="btn-simpan-batch" class="tombol-cair">
+                Simpan Batch Penerimaan
+              </button>
+            </form>
+          </div>
+
+          <div class="dua-tabel-penerimaan">
+            <div class="blok-bagian">
+              <h3>Daftar Petani</h3>
+              <div class="bungkus-tabel">
+                <table id="tabel-petani" aria-label="Daftar petani terdaftar"></table>
+              </div>
+            </div>
+
+            <div class="blok-bagian">
+              <h3>Daftar Batch Penerimaan</h3>
+              <div class="bungkus-tabel">
+                <table id="tabel-batch" aria-label="Daftar batch penerimaan kopi"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= GRADING ================= -->
+        <section id="grading" class="page hidden" aria-labelledby="judul-grading">
+          <div class="kepala-halaman">
+            <div>
+              <h2 id="judul-grading">Grading &amp; Penetapan Harga</h2>
+              <p class="subjudul-halaman">
+                Verifikasi hasil kelas mutu SNI dan kunci harga pembelian per kilogram untuk memasukkan batch ke stok.
+              </p>
+            </div>
+          </div>
+
+          <div id="pesan-grading" class="pesan kosong" role="status" aria-live="polite"></div>
+
+          <div class="blok-bagian">
+            <h3>Batch Menunggu Grading</h3>
+            <div class="bungkus-tabel">
+              <table id="tabel-belum" aria-label="Batch menunggu grading"></table>
+            </div>
+          </div>
+
+          <div class="dua-kolom-setara">
+            <div class="blok-bagian">
+              <h3>Riwayat Hasil Grading</h3>
+              <div class="bungkus-tabel">
+                <table id="tabel-hasil" aria-label="Riwayat hasil grading"></table>
+              </div>
+            </div>
+
+            <div class="blok-bagian">
+              <h3>Standar Mutu &amp; Harga per Kg</h3>
+              <div class="bungkus-tabel">
+                <table id="tabel-aturan" aria-label="Aturan harga per kelas mutu"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= STOK ================= -->
+        <section id="stok" class="page hidden" aria-labelledby="judul-stok">
+          <div class="kepala-halaman">
+            <div>
+              <h2 id="judul-stok">Manajemen Stok</h2>
+              <p class="subjudul-halaman">
+                Pantau komposisi persediaan gudang per kelas mutu dan saring berdasarkan periode penerimaan batch.
+              </p>
+            </div>
+          </div>
+
+          <div id="pesan-stok" class="pesan kosong" role="status" aria-live="polite"></div>
+
+          <form id="form-filter" class="panel filter">
+            <div class="bidang">
+              <label for="f-grade">Kelas mutu</label>
+              <select id="f-grade"></select>
+            </div>
+            <div class="bidang">
+              <label for="f-dari">Dari tanggal</label>
+              <input id="f-dari" type="date" />
+            </div>
+            <div class="bidang">
+              <label for="f-sampai">Sampai tanggal</label>
+              <input id="f-sampai" type="date" />
+            </div>
+            <div class="grup-tombol-filter">
+              <button type="submit" class="tombol-cair">Tampilkan Stok</button>
+              <button type="button" id="btn-reset-filter" class="tombol-sekunder">Reset Filter</button>
+            </div>
           </form>
 
-          <form id="form-batch" class="panel">
-            <h3>Catat Batch Penerimaan</h3>
-            <label>Petani <select id="in-petani" required></select></label>
-            <label>Tanggal <input id="in-tanggal" type="date" required /></label>
-            <label>Berat (kg) <input id="in-berat" type="number" step="0.01" min="0" required /></label>
-            <label>Kadar air (%) <input id="in-air" type="number" step="0.01" min="0" required /></label>
-            <label>Nilai cacat (per 300 g) <input id="in-cacat" type="number" step="0.25" min="0" required /></label>
-            <label>Kadar kotoran (%) <input id="in-kotoran" type="number" step="0.01" min="0" required /></label>
-            <label>Ukuran biji
-              <select id="in-ukuran">
-                <option>Besar</option>
-                <option selected>Sedang</option>
-                <option>Kecil</option>
-              </select>
-            </label>
-            <div id="preview" class="preview"></div>
-            <button type="submit">Simpan Batch</button>
-          </form>
+          <div class="blok-bagian">
+            <h3>Rekapitulasi per Kelas Mutu (Total: <span id="total-stok" class="teks-mono">0 kg</span>)</h3>
+            <div class="bungkus-tabel">
+              <table id="tabel-rekap" aria-label="Rekapitulasi stok per kelas mutu"></table>
+            </div>
+          </div>
+
+          <div class="blok-bagian">
+            <h3>Detail Stok per Batch</h3>
+            <div class="bungkus-tabel">
+              <table id="tabel-stok" aria-label="Detail stok per batch"></table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="kaki-utama">
+        <p>© 2026 SIKOPI — Sistem Grading, Penetapan Harga, dan Manajemen Stok Biji Kopi (Acuan SNI 2907:2008).</p>
+      </footer>
+    </div>
+
+    <dialog id="dialog-grading" class="dialog-konfirmasi" aria-labelledby="judul-dialog-grading">
+      <div class="isi-modal">
+        <p class="stempel-dialog">KONFIRMASI GRADING</p>
+        <h3 id="judul-dialog-grading">Tetapkan hasil grading batch?</h3>
+        <p id="teks-dialog-grading" class="deskripsi-dialog"></p>
+        <div class="aksi-dialog">
+          <button type="button" id="btn-batal-grading" class="tombol-sekunder">Batal</button>
+          <button type="button" id="btn-konfirmasi-grading" class="tombol-cair">Ya, Proses Grading</button>
         </div>
-
-        <h3>Daftar Petani</h3>
-        <table id="tabel-petani"></table>
-        <h3>Daftar Batch Penerimaan</h3>
-        <table id="tabel-batch"></table>
-      </section>
-
-      <!-- ================= GRADING ================= -->
-      <section id="grading" class="page hidden">
-        <h2>Grading &amp; Penetapan Harga</h2>
-        <p id="pesan-grading" class="pesan"></p>
-
-        <h3>Batch menunggu grading</h3>
-        <table id="tabel-belum"></table>
-
-        <h3>Hasil grading</h3>
-        <table id="tabel-hasil"></table>
-
-        <h3>Aturan harga per kg</h3>
-        <table id="tabel-aturan"></table>
-      </section>
-
-      <!-- ================= STOK ================= -->
-      <section id="stok" class="page hidden">
-        <h2>Manajemen Stok</h2>
-        <p id="pesan-stok" class="pesan"></p>
-
-        <form id="form-filter" class="panel filter">
-          <label>Grade <select id="f-grade"></select></label>
-          <label>Dari <input id="f-dari" type="date" /></label>
-          <label>Sampai <input id="f-sampai" type="date" /></label>
-          <button type="submit">Tampilkan</button>
-        </form>
-
-        <h3>Rekapitulasi per grade — total <span id="total-stok">0 kg</span></h3>
-        <table id="tabel-rekap"></table>
-
-        <h3>Detail stok per batch</h3>
-        <table id="tabel-stok"></table>
-      </section>
-    </main>
+      </div>
+    </dialog>
 
     <script src="/static/js/main.js" defer></script>
   </body>

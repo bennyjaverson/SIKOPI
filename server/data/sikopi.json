@@ -3,6 +3,10 @@
     {
       "idPetani": "P001",
       "nama": "Benny"
+    },
+    {
+      "idPetani": "P002",
+      "nama": "Hytam"
     }
   ],
   "batch": [
@@ -29,6 +33,18 @@
         "kadarKotoran": 0.5,
         "ukuran": "Besar"
       }
+    },
+    {
+      "idBatch": "B003",
+      "idPetani": "P002",
+      "tanggal": "2026-12-06",
+      "beratKg": 200,
+      "fisik": {
+        "kadarAir": 5,
+        "nilaiCacat": 20,
+        "kadarKotoran": 0.2,
+        "ukuran": "Sedang"
+      }
     }
   ],
   "grading": [
@@ -43,6 +59,12 @@
       "grade": "Mutu1",
       "hargaPerKg": 70000,
       "totalHarga": 7000000
+    },
+    {
+      "idBatch": "B003",
+      "grade": "Mutu2",
+      "hargaPerKg": 66000,
+      "totalHarga": 13200000
     }
   ],
   "stok": [
@@ -50,6 +72,11 @@
       "idBatch": "B002",
       "grade": "Mutu1",
       "beratKg": 100
+    },
+    {
+      "idBatch": "B003",
+      "grade": "Mutu2",
+      "beratKg": 200
     }
   ]
 }

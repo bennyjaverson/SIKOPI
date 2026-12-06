@@ -1,8 +1,10 @@
 package sikopi.ui
 
+import org.scalajs.dom
+
 object Main:
 
-  /** First-class function: tiap halaman dipetakan ke fungsi pemuatnya. */
+  // First-class function: setiap nama halaman dipetakan ke fungsi pemuatnya
   private val pemuatHalaman: Map[String, () => Unit] = Map(
     "dashboard"  -> (() => HalamanDashboard.muat()),
     "penerimaan" -> (() => HalamanPenerimaan.muat()),
@@ -10,13 +12,22 @@ object Main:
     "stok"       -> (() => HalamanStok.muat())
   )
 
-  private def buka(id: String): Unit =
-    Dom.semua(".page").foreach(p => p.classList.toggle("hidden", p.id != id))
-    Dom.semua("nav button[data-page]").foreach(b =>
-      b.classList.toggle("aktif", b.getAttribute("data-page") == id))
+  def buka(id: String): Unit = {
+    Dom.semua(".page").foreach { halaman =>
+      halaman.classList.toggle("hidden", halaman.id != id)
+    }
+    Dom.semua("nav button[data-page]").foreach { tombol =>
+      val aktif = tombol.getAttribute("data-page") == id
+      tombol.classList.toggle("aktif", aktif)
+      if aktif then tombol.setAttribute("aria-current", "page")
+      else tombol.removeAttribute("aria-current")
+    }
     pemuatHalaman.get(id).foreach(muat => muat())
+  }
 
-  def main(args: Array[String]): Unit =
+  def main(args: Array[String]): Unit = {
+    dom.document.documentElement.removeAttribute("data-theme")
+    HalamanDashboard.pasang()
     HalamanPenerimaan.pasang()
     HalamanGrading.pasang()
     HalamanStok.pasang()
@@ -25,3 +36,4 @@ object Main:
       Dom.saatKlik(tombol)(_ => buka(tombol.getAttribute("data-page")))
     }
     buka("dashboard")
+  }

@@ -5,61 +5,84 @@ import sikopi.model.*
 
 object Stok:
 
-  /** FIRST-CLASS FUNCTION: fungsi disimpan sebagai nilai. */
-  val ambilBerat: StokKopi => Double = _.beratKg
+  // First-class function: fungsi disimpan ke dalam val
+  val ambilBerat = (s: StokKopi) => s.beratKg
 
-  /** HIGHER-ORDER FUNCTION: menerima fungsi pengolahan sebagai parameter. */
-  def olahStok[A](daftar: List[StokKopi], f: StokKopi => A): List[A] =
+  // Higher-order function: menerima fungsi lain sebagai parameter
+  def olahStok[A](daftar: List[StokKopi], f: StokKopi => A): List[A] = {
     daftar.map(f)
+  }
 
-  /** Batch berstatus Ditolak tidak dicatat sebagai persediaan. */
-  def catatStokMasuk(b: BatchKopi, h: HasilGrading): Option[StokKopi] =
-    Option.when(h.grade != Grade.Ditolak)(StokKopi(b.idBatch, h.grade, b.beratKg))
+  // Batch yang ditolak tidak masuk ke stok gudang
+  def catatStokMasuk(b: BatchKopi, h: HasilGrading): Option[StokKopi] = {
+    if h.grade == Grade.Ditolak then None
+    else Some(StokKopi(b.idBatch, h.grade, b.beratKg))
+  }
 
-  /** FUNCTION CHAINING + LAMBDA: filter → sortBy → map. */
-  def beratPerGrade(daftar: List[StokKopi], g: Grade): List[Double] =
+  // Chaining operasi koleksi: filter lalu sortBy lalu map
+  def beratPerGrade(daftar: List[StokKopi], g: Grade): List[Double] = {
     daftar
       .filter(s => s.grade == g)
-      .sortBy(_.idBatch)
+      .sortBy(s => s.idBatch)
       .map(ambilBerat)
+  }
 
-  def filterGrade(daftar: List[StokKopi], grade: Option[Grade]): List[StokKopi] =
-    grade.fold(daftar)(g => daftar.filter(_.grade == g))
+  def filterGrade(daftar: List[StokKopi], grade: Option[Grade]): List[StokKopi] = {
+    grade match
+      case None    => daftar
+      case Some(g) => daftar.filter(s => s.grade == g)
+  }
 
-  /** Filter periode: menghubungkan stok dengan tanggal batch penerimaan. */
+  // Menyaring stok berdasarkan rentang tanggal penerimaan batch
   def stokDalamPeriode(
     stok: List[StokKopi],
     batch: List[BatchKopi],
     dari: String,
     sampai: String
-  ): List[StokKopi] =
-    val tanggalBatch = batch.map(b => b.idBatch -> b.tanggal).toMap
+  ): List[StokKopi] = {
+    val tanggalPerBatch = batch.map(b => b.idBatch -> b.tanggal).toMap
     stok.filter { s =>
-      tanggalBatch.get(s.idBatch).exists { t =>
-        (dari.isEmpty || t >= dari) && (sampai.isEmpty || t <= sampai)
+      val tanggal = tanggalPerBatch.getOrElse(s.idBatch, "")
+      if tanggal.isEmpty then false
+      else {
+        val lolosDari   = dari.isEmpty || tanggal >= dari
+        val lolosSampai = sampai.isEmpty || tanggal <= sampai
+        lolosDari && lolosSampai
       }
     }
+  }
 
-  /** REKURSI (tail recursive). Base case: daftar kosong. */
-  def totalStokRekursif(daftar: List[StokKopi]): Double =
+  // Rekursi ekor (tail recursion) untuk menjumlahkan seluruh berat stok
+  def totalStokRekursif(daftar: List[StokKopi]): Double = {
     @tailrec
-    def loop(sisa: List[StokKopi], acc: Double): Double = sisa match
-      case Nil          => acc
-      case head :: tail => loop(tail, acc + head.beratKg)
-    loop(daftar, 0.0)
+    def hitung(sisa: List[StokKopi], totalSementara: Double): Double =
+      sisa match
+        case Nil          => totalSementara
+        case head :: tail => hitung(tail, totalSementara + head.beratKg)
 
-  /** OPERASI KOLEKSI: groupBy + map. */
-  def rekapPerGrade(daftar: List[StokKopi]): Map[Grade, Double] =
-    daftar.groupBy(_.grade).map { case (g, xs) => g -> totalStokRekursif(xs) }
+    hitung(daftar, 0.0)
+  }
 
-  def buatRekap(daftar: List[StokKopi]): RekapStok =
-    RekapStok(rekapPerGrade(daftar), totalStokRekursif(daftar), daftar.sortBy(_.idBatch))
+  def rekapPerGrade(daftar: List[StokKopi]): Map[Grade, Double] = {
+    daftar
+      .groupBy(s => s.grade)
+      .map { case (grade, daftarStok) => grade -> totalStokRekursif(daftarStok) }
+  }
 
-  def ringkasan(d: DataSikopi): Ringkasan =
+  def buatRekap(daftar: List[StokKopi]): RekapStok = {
+    val perGrade = rekapPerGrade(daftar)
+    val total    = totalStokRekursif(daftar)
+    val urut     = daftar.sortBy(s => s.idBatch)
+    RekapStok(perGrade, total, urut)
+  }
+
+  def ringkasan(d: DataSikopi): Ringkasan = {
+    val totalBeli = d.grading.map(h => h.totalHarga).sum
     Ringkasan(
       jumlahPetani   = d.petani.size,
       jumlahBatch    = d.batch.size,
       belumDigrading = Penerimaan.belumDigrading(d.batch, d.grading).size,
       totalStokKg    = totalStokRekursif(d.stok),
-      totalPembelian = d.grading.map(_.totalHarga).sum
+      totalPembelian = totalBeli
     )
+  }

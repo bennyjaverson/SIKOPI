@@ -1,6 +1,7 @@
 package sikopi.ui
 
 import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
+import scala.scalajs.js
 import scala.util.{Failure, Success}
 import org.scalajs.dom
 import sikopi.logic.*
@@ -9,62 +10,121 @@ import Dom.*
 
 object HalamanGrading:
 
+  private val headerBelum  = List("ID Batch", "Tanggal", "Berat", "Perkiraan Mutu", "Harga/kg", "Estimasi Total", "Tindakan")
+  private val headerHasil  = List("ID Batch", "Mutu", "Harga/kg", "Total Harga", "Status Gudang")
+  private val headerAturan = List("Kelas Mutu", "Syarat SNI 01-2907-2008", "Harga Beli/kg")
+
+  private var batchMenungguKonfirmasi: Option[String] = None
+  private var pemicuTerakhir: Option[dom.html.Element] = None
+
+  private def syaratSni(g: Grade): String = g match
+    case Grade.Mutu1   => "Cacat maks. 11, air <= 12,5%, kotoran <= 0,5%"
+    case Grade.Mutu2   => "Cacat 11,25 - 25"
+    case Grade.Mutu3   => "Cacat 25,25 - 44"
+    case Grade.Mutu4a  => "Cacat 44,25 - 60"
+    case Grade.Mutu4b  => "Cacat 60,25 - 80"
+    case Grade.Mutu5   => "Cacat 80,25 - 150"
+    case Grade.Mutu6   => "Cacat 150,25 - 225"
+    case Grade.Ditolak => "Cacat > 225, air > 12,5%, atau kotoran > 0,5%"
+
+  private def dialogEl(): js.Dynamic =
+    dom.document.getElementById("dialog-grading").asInstanceOf[js.Dynamic]
+
+  private def bukaDialog(b: BatchKopi, tombolPemicu: dom.html.Element): Unit =
+    val grade = Grading.tentukanGrade(b.fisik)
+    val harga = Grading.rekomendasiHarga(AturanHarga.standar)(b.fisik)
+    val total = Grading.hitungTotalHarga(b.beratKg, harga)
+    batchMenungguKonfirmasi = Some(b.idBatch)
+    pemicuTerakhir = Some(tombolPemicu)
+    el("teks-dialog-grading").textContent =
+      s"Batch ${b.idBatch} (${Format.kg(b.beratKg)}) akan ditetapkan sebagai ${Format.labelGrade(grade)} dengan harga ${Format.rupiah(harga)}/kg (total ${Format.rupiah(total)}). Keputusan grading bersifat permanen."
+    dialogEl().showModal()
+
+  private def tutupDialog(): Unit =
+    val d = dialogEl()
+    if d.open.asInstanceOf[Boolean] then d.close()
+    batchMenungguKonfirmasi = None
+    pemicuTerakhir.foreach(_.focus())
+    pemicuTerakhir = None
+
   private def tampilkanBelum(belum: List[BatchKopi]): Unit =
+    val petaBatch = belum.map(b => b.idBatch -> b).toMap
     el("tabel-belum").innerHTML = tabelHtml(
-      List("ID Batch", "Tanggal", "Berat", "Perkiraan Grade", "Harga/kg", "Total", "Aksi"),
+      headerBelum,
       belum.sortBy(_.idBatch).map { b =>
         val grade = Grading.tentukanGrade(b.fisik)
         val harga = Grading.rekomendasiHarga(AturanHarga.standar)(b.fisik)
         List(
-          escape(b.idBatch),
-          escape(b.tanggal),
-          Format.kg(b.beratKg),
+          s"""<span class="teks-mono">${escape(b.idBatch)}</span>""",
+          s"""<span class="teks-mono">${escape(b.tanggal)}</span>""",
+          s"""<span class="teks-mono">${escape(Format.kg(b.beratKg))}</span>""",
           badge(grade),
-          Format.rupiah(harga),
-          Format.rupiah(Grading.hitungTotalHarga(b.beratKg, harga)),
-          s"""<button class="btn-proses" data-batch="${escape(b.idBatch)}">Proses</button>"""
+          s"""<span class="teks-mono">${escape(Format.rupiah(harga))}</span>""",
+          s"""<span class="teks-mono">${escape(Format.rupiah(Grading.hitungTotalHarga(b.beratKg, harga)))}</span>""",
+          s"""<button type="button" class="btn-proses" data-batch="${escape(b.idBatch)}" aria-label="Proses grading batch ${escape(b.idBatch)}">Proses</button>"""
         )
-      }
+      },
+      "Semua batch sudah selesai digrading. Tambah kiriman baru di menu Penerimaan Biji Kopi apabila ada barang masuk."
     )
     semua(".btn-proses").foreach { tombol =>
-      saatKlik(tombol)(_ => proses(tombol.getAttribute("data-batch")))
+      saatKlik(tombol) { _ =>
+        val id = tombol.getAttribute("data-batch")
+        petaBatch.get(id).foreach(b => bukaDialog(b, tombol.asInstanceOf[dom.html.Element]))
+      }
     }
 
   private def tampilkanHasil(hasil: List[HasilGrading]): Unit =
     el("tabel-hasil").innerHTML = tabelHtml(
-      List("ID Batch", "Grade", "Harga/kg", "Total Harga", "Status Stok"),
+      headerHasil,
       hasil.sortBy(_.idBatch).reverse.map { h =>
         List(
-          escape(h.idBatch),
+          s"""<span class="teks-mono">${escape(h.idBatch)}</span>""",
           badge(h.grade),
-          Format.rupiah(h.hargaPerKg),
-          Format.rupiah(h.totalHarga),
-          if h.grade == Grade.Ditolak then "Tidak masuk stok" else "Masuk stok"
+          s"""<span class="teks-mono">${escape(Format.rupiah(h.hargaPerKg))}</span>""",
+          s"""<span class="teks-mono">${escape(Format.rupiah(h.totalHarga))}</span>""",
+          if h.grade == Grade.Ditolak then "Ditolak (tidak masuk stok)" else "Tersimpan di stok"
         )
-      }
+      },
+      "Belum ada riwayat hasil grading. Klik tombol Proses pada tabel antrean di atas untuk menetapkan mutu batch."
     )
 
   private def tampilkanAturan(): Unit =
     el("tabel-aturan").innerHTML = tabelHtml(
-      List("Grade", "Harga per kg"),
+      headerAturan,
       Grade.values.toList.map { g =>
-        List(badge(g), Format.rupiah(Grading.tentukanHarga(AturanHarga.standar)(g)))
+        List(
+          badge(g),
+          escape(syaratSni(g)),
+          s"""<span class="teks-mono">${escape(Format.rupiah(Grading.tentukanHarga(AturanHarga.standar)(g)))}</span>"""
+        )
       }
     )
 
-  private def proses(idBatch: String): Unit =
-    if dom.window.confirm(s"Proses grading untuk batch $idBatch? Hasil tidak bisa diubah.") then
+  private def eksekusiProses(): Unit =
+    batchMenungguKonfirmasi.foreach { idBatch =>
+      aturTombolKirim("btn-konfirmasi-grading", true, "Ya, Proses Grading", "Memproses...")
       Api.postKosong[HasilGrading](s"/api/grading/$idBatch").onComplete {
         case Success(h) =>
-          pesan("pesan-grading",
-            s"Batch ${h.idBatch}: ${Format.labelGrade(h.grade)}, ${Format.rupiah(h.hargaPerKg)}/kg, total ${Format.rupiah(h.totalHarga)}.",
-            true)
+          aturTombolKirim("btn-konfirmasi-grading", false, "Ya, Proses Grading", "Memproses...")
+          pemicuTerakhir = None
+          tutupDialog()
+          pesan(
+            "pesan-grading",
+            s"Batch ${h.idBatch} ditetapkan sebagai ${Format.labelGrade(h.grade)} (${Format.rupiah(h.hargaPerKg)}/kg, total ${Format.rupiah(h.totalHarga)}).",
+            true
+          )
           muat()
         case Failure(e) =>
+          aturTombolKirim("btn-konfirmasi-grading", false, "Ya, Proses Grading", "Memproses...")
+          tutupDialog()
           pesan("pesan-grading", e.getMessage, false)
       }
+    }
 
   def muat(): Unit =
+    el("tabel-belum").innerHTML = tabelMemuat(headerBelum, "Memuat antrean batch...")
+    el("tabel-hasil").innerHTML = tabelMemuat(headerHasil, "Memuat riwayat grading...")
+
     Api.get[List[BatchKopi]]("/api/batch/belum-digrading")
       .zip(Api.get[List[HasilGrading]]("/api/grading"))
       .onComplete {
@@ -72,8 +132,17 @@ object HalamanGrading:
           tampilkanBelum(belum)
           tampilkanHasil(hasil)
         case Failure(e) =>
-          pesan("pesan-grading", e.getMessage, false)
+          tampilkanBelum(Nil)
+          tampilkanHasil(Nil)
+          pesan("pesan-grading", s"Gagal memuat data grading (${e.getMessage}).", false, Some(() => muat()))
       }
 
   def pasang(): Unit =
     tampilkanAturan()
+    saatKlik(el("btn-batal-grading"))(_ => tutupDialog())
+    saatKlik(el("btn-konfirmasi-grading"))(_ => eksekusiProses())
+    el("dialog-grading").addEventListener("close", (_: dom.Event) => {
+      batchMenungguKonfirmasi = None
+      pemicuTerakhir.foreach(_.focus())
+      pemicuTerakhir = None
+    })

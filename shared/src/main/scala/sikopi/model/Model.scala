@@ -8,36 +8,40 @@ enum UkuranBiji derives ReadWriter:
 enum Grade derives ReadWriter:
   case Mutu1, Mutu2, Mutu3, Mutu4a, Mutu4b, Mutu5, Mutu6, Ditolak
 
-final case class Petani(idPetani: String, nama: String) derives ReadWriter
+case class Petani(idPetani: String, nama: String) derives ReadWriter
 
-final case class ParameterFisik(
-  kadarAir: Double,      // persen
-  nilaiCacat: Double,    // jumlah nilai cacat per 300 g sampel
-  kadarKotoran: Double,  // persen
+case class ParameterFisik(
+  kadarAir: Double,
+  nilaiCacat: Double,
+  kadarKotoran: Double,
   ukuran: UkuranBiji
 ) derives ReadWriter
 
-final case class BatchKopi(
+case class BatchKopi(
   idBatch: String,
   idPetani: String,
-  tanggal: String,       // format yyyy-MM-dd
+  tanggal: String,
   beratKg: Double,
   fisik: ParameterFisik
 ) derives ReadWriter
 
-final case class HasilGrading(
+case class HasilGrading(
   idBatch: String,
   grade: Grade,
   hargaPerKg: Long,
   totalHarga: Long
 ) derives ReadWriter
 
-final case class StokKopi(idBatch: String, grade: Grade, beratKg: Double) derives ReadWriter
+case class StokKopi(
+  idBatch: String,
+  grade: Grade,
+  beratKg: Double
+) derives ReadWriter
 
-final case class AturanHarga(hargaPerGrade: Map[Grade, Long]) derives ReadWriter
+case class AturanHarga(hargaPerGrade: Map[Grade, Long]) derives ReadWriter
 
 object AturanHarga:
-  // ANGKA CONTOH — sesuaikan dengan harga pengepul hasil survei kelompok
+  // Standar harga beli pengepul per kilogram tiap kelas mutu
   val standar: AturanHarga = AturanHarga(Map(
     Grade.Mutu1   -> 70000L,
     Grade.Mutu2   -> 66000L,
@@ -49,31 +53,31 @@ object AturanHarga:
     Grade.Ditolak -> 0L
   ))
 
-// Seluruh isi penyimpanan. Default Nil supaya DataSikopi() = data kosong.
-final case class DataSikopi(
+// Seluruh data gudang yang disimpan ke file JSON
+case class DataSikopi(
   petani: List[Petani] = Nil,
   batch: List[BatchKopi] = Nil,
   grading: List[HasilGrading] = Nil,
   stok: List[StokKopi] = Nil
 ) derives ReadWriter
 
-// ---------- bentuk data request & response API ----------
-final case class InputPetani(nama: String) derives ReadWriter
+// Bentuk data request dan response API
+case class InputPetani(nama: String) derives ReadWriter
 
-final case class InputBatch(
+case class InputBatch(
   idPetani: String,
   tanggal: String,
   beratKg: Double,
   fisik: ParameterFisik
 ) derives ReadWriter
 
-final case class RekapStok(
+case class RekapStok(
   perGrade: Map[Grade, Double],
   total: Double,
   detail: List[StokKopi]
 ) derives ReadWriter
 
-final case class Ringkasan(
+case class Ringkasan(
   jumlahPetani: Int,
   jumlahBatch: Int,
   belumDigrading: Int,
