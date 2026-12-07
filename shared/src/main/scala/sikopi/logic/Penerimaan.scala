@@ -4,39 +4,56 @@ import sikopi.model.*
 
 object Penerimaan:
 
-  // Memeriksa tiap syarat input dengan conditional expression tanpa var
+  private val formatTanggal = """^(\d{4})-(\d{2})-(\d{2})$""".r
+
+  private def tanggalValid(t: String): Boolean =
+    t.trim match
+      case formatTanggal(thn, bln, hri) =>
+        val y       = thn.toInt
+        val m       = bln.toInt
+        val d       = hri.toInt
+        val kabisat = (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0)
+        val maksHari = m match
+          case 1 | 3 | 5 | 7 | 8 | 10 | 12 => 31
+          case 4 | 6 | 9 | 11             => 30
+          case 2                          => if kabisat then 29 else 28
+          case _                          => 0
+        m >= 1 && m <= 12 && d >= 1 && d <= maksHari
+      case _ => false
+
+  private def finite(d: Double): Boolean =
+    !d.isNaN && !d.isInfinite
+
+  //pure-function
   def daftarKesalahan(b: BatchKopi, petaniTerdaftar: Set[String]): List[String] = {
-    val salahPetani =
-      if !petaniTerdaftar.contains(b.idPetani) then List("Petani belum terdaftar")
-      else Nil
-
+    val tgl = b.tanggal.trim
     val salahTanggal =
-      if b.tanggal.trim.isEmpty then List("Tanggal penerimaan wajib diisi")
-      else Nil
+      if tgl.isEmpty then Some("Tanggal penerimaan wajib diisi")
+      else if !tanggalValid(tgl) then Some("Format tanggal harus YYYY-MM-DD yang valid")
+      else None
 
-    val salahBerat =
-      if b.beratKg <= 0 then List("Berat harus lebih dari 0 kg")
-      else Nil
-
-    val salahAir =
-      if b.fisik.kadarAir < 0 || b.fisik.kadarAir > 100 then List("Kadar air harus di antara 0 sampai 100%")
-      else Nil
-
-    val salahCacat =
-      if b.fisik.nilaiCacat < 0 then List("Nilai cacat tidak boleh negatif")
-      else Nil
-
-    val salahKotoran =
-      if b.fisik.kadarKotoran < 0 || b.fisik.kadarKotoran > 100 then List("Kadar kotoran harus di antara 0 sampai 100%")
-      else Nil
-
-    salahPetani ++ salahTanggal ++ salahBerat ++ salahAir ++ salahCacat ++ salahKotoran
+    List(
+      Option.when(!petaniTerdaftar.contains(b.idPetani))("Petani belum terdaftar"),
+      salahTanggal,
+      Option.when(!finite(b.beratKg) || b.beratKg <= 0)("Berat harus angka valid lebih dari 0 kg"),
+      Option.when(!finite(b.fisik.kadarAir) || b.fisik.kadarAir < 0 || b.fisik.kadarAir > 100)(
+        "Kadar air harus di antara 0 sampai 100%"
+      ),
+      Option.when(!finite(b.fisik.nilaiCacat) || b.fisik.nilaiCacat < 0)(
+        "Nilai cacat harus angka valid dan tidak negatif"
+      ),
+      Option.when(!finite(b.fisik.kadarKotoran) || b.fisik.kadarKotoran < 0 || b.fisik.kadarKotoran > 100)(
+        "Kadar kotoran harus di antara 0 sampai 100%"
+      )
+    ).flatten
   }
 
+  //pure-function
   def validasiPenerimaan(b: BatchKopi, petaniTerdaftar: Set[String]): Boolean = {
     daftarKesalahan(b, petaniTerdaftar).isEmpty
   }
 
+  //pure-function
   def validasiNamaPetani(nama: String): Either[String, String] = {
     val bersih = nama.trim
     if bersih.isEmpty then Left("Nama petani wajib diisi")
@@ -44,25 +61,70 @@ object Penerimaan:
     else Right(bersih)
   }
 
-  private def ambilNomor(prefix: String, id: String): Int = {
-    val teksAngka = id.stripPrefix(prefix)
-    teksAngka.toIntOption.getOrElse(0)
-  }
-
-  // Membuat ID berurutan seperti P001, P002 atau B001, B002
+  //pure-function
   def idBerikutnya(prefix: String, ids: List[String]): String = {
-    val daftarNomor = ids.map(id => ambilNomor(prefix, id))
-    val nomorTerbesar =
-      if daftarNomor.isEmpty then 0
-      else daftarNomor.max
-    val berikutnya = nomorTerbesar + 1
-
-    if berikutnya < 10 then s"${prefix}00$berikutnya"
-    else if berikutnya < 100 then s"${prefix}0$berikutnya"
-    else s"$prefix$berikutnya"
+    val maks = ids.flatMap(_.stripPrefix(prefix).toIntOption).maxOption.getOrElse(0)
+    f"$prefix${maks + 1}%03d"
   }
 
+  //koleksi
   def belumDigrading(batch: List[BatchKopi], grading: List[HasilGrading]): List[BatchKopi] = {
-    val sudahDigrading = grading.map(h => h.idBatch).toSet
+    val sudahDigrading = grading.map(_.idBatch).toSet
     batch.filterNot(b => sudahDigrading.contains(b.idBatch))
+  }
+
+  //koleksi
+  def cariBatch(batch: List[BatchKopi], petani: List[Petani], kataKunci: String): List[BatchKopi] = {
+    val q = kataKunci.trim.toLowerCase
+    if q.isEmpty then batch
+    else
+      val namaPetani = petani.map(p => p.idPetani -> p.nama.toLowerCase).toMap
+      batch.filter { b =>
+        b.idBatch.toLowerCase.contains(q) ||
+        b.tanggal.toLowerCase.contains(q) ||
+        b.fisik.ukuran.toString.toLowerCase.contains(q) ||
+        namaPetani.getOrElse(b.idPetani, "").contains(q)
+      }
+  }
+
+  //pure-function
+  def ubahNamaPetani(d: DataSikopi, idPetani: String, namaBaru: String): Either[String, (DataSikopi, Petani)] = {
+    if !d.petani.exists(_.idPetani == idPetani) then Left(s"Petani $idPetani tidak ditemukan")
+    else
+      validasiNamaPetani(namaBaru).map { bersih =>
+        val diperbarui = Petani(idPetani, bersih)
+        val daftarBaru = d.petani.map(p => if p.idPetani == idPetani then diperbarui else p)
+        (d.copy(petani = daftarBaru), diperbarui)
+      }
+  }
+
+  //pure-function
+  def hapusPetani(d: DataSikopi, idPetani: String): Either[String, DataSikopi] = {
+    if !d.petani.exists(_.idPetani == idPetani) then Left(s"Petani $idPetani tidak ditemukan")
+    else if d.batch.exists(_.idPetani == idPetani) then
+      Left(s"Petani $idPetani tidak dapat dihapus karena masih memiliki data batch")
+    else Right(d.copy(petani = d.petani.filterNot(_.idPetani == idPetani)))
+  }
+
+  //pure-function
+  def ubahBatch(d: DataSikopi, idBatch: String, input: InputBatch): Either[String, (DataSikopi, BatchKopi)] = {
+    if !d.batch.exists(_.idBatch == idBatch) then Left(s"Batch $idBatch tidak ditemukan")
+    else if d.grading.exists(_.idBatch == idBatch) then
+      Left(s"Batch $idBatch sudah digrading dan tidak dapat diubah")
+    else
+      val kandidat = BatchKopi(idBatch, input.idPetani, input.tanggal.trim, input.beratKg, input.fisik)
+      val idPetaniTerdaftar = d.petani.map(_.idPetani).toSet
+      val kesalahan = daftarKesalahan(kandidat, idPetaniTerdaftar)
+      if kesalahan.nonEmpty then Left(kesalahan.mkString("; "))
+      else
+        val daftarBaru = d.batch.map(b => if b.idBatch == idBatch then kandidat else b)
+        Right((d.copy(batch = daftarBaru), kandidat))
+  }
+
+  //pure-function
+  def hapusBatch(d: DataSikopi, idBatch: String): Either[String, DataSikopi] = {
+    if !d.batch.exists(_.idBatch == idBatch) then Left(s"Batch $idBatch tidak ditemukan")
+    else if d.grading.exists(_.idBatch == idBatch) then
+      Left(s"Batch $idBatch sudah digrading dan tidak dapat dihapus")
+    else Right(d.copy(batch = d.batch.filterNot(_.idBatch == idBatch)))
   }

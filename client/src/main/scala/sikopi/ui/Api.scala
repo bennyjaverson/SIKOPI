@@ -17,21 +17,27 @@ object Api:
     dom.fetch(url).toFuture.flatMap(bacaRespons[A])
 
   def post[B: Writer, A: Reader](url: String, data: B): Future[A] =
-    dom.fetch(url, buatRequestJson(data)).toFuture.flatMap(bacaRespons[A])
+    dom.fetch(url, buatRequest(dom.HttpMethod.POST, Some(write(data)))).toFuture.flatMap(bacaRespons[A])
+
+  def put[B: Writer, A: Reader](url: String, data: B): Future[A] =
+    dom.fetch(url, buatRequest(dom.HttpMethod.PUT, Some(write(data)))).toFuture.flatMap(bacaRespons[A])
+
+  def delete[A: Reader](url: String): Future[A] =
+    dom.fetch(url, buatRequest(dom.HttpMethod.DELETE, None)).toFuture.flatMap(bacaRespons[A])
 
   def postKosong[A: Reader](url: String): Future[A] =
     post[Map[String, String], A](url, Map.empty)
 
   // ---------- helper ----------
 
-  private def buatRequestJson[B: Writer](data: B): dom.RequestInit =
+  private def buatRequest(metode: dom.HttpMethod, isiJson: Option[String]): dom.RequestInit =
     val header = new dom.Headers()
-    header.append("Content-Type", "application/json")
+    if isiJson.isDefined then header.append("Content-Type", "application/json")
 
     new dom.RequestInit {
-      method  = dom.HttpMethod.POST
+      method  = metode
       headers = header
-      body    = write(data)
+      body    = isiJson.getOrElse(scala.scalajs.js.undefined)
     }
 
   private def bacaRespons[A: Reader](resp: dom.Response): Future[A] =

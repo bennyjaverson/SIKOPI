@@ -4,7 +4,7 @@ import org.scalajs.dom
 
 object Main:
 
-  // First-class function: setiap nama halaman dipetakan ke fungsi pemuatnya
+  //first-class
   private val pemuatHalaman: Map[String, () => Unit] = Map(
     "dashboard"  -> (() => HalamanDashboard.muat()),
     "penerimaan" -> (() => HalamanPenerimaan.muat()),

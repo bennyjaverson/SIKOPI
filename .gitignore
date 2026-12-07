@@ -23,6 +23,8 @@ server/static/js/
 
 # Log, JVM crash dump & env
 *.log
+*.bak
+*.tmp
 hs_err_pid*
 .env
 

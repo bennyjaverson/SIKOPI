@@ -8,7 +8,7 @@ object Grading:
   val batasKadarAir: Double     = 12.5
   val batasKadarKotoran: Double = 0.5
 
-  // Pure function + nested if dan else-if untuk menentukan mutu biji kopi
+  //pure-function
   val tentukanGrade = (f: ParameterFisik) => {
     if f.kadarAir > batasKadarAir || f.kadarKotoran > batasKadarKotoran then {
       Grade.Ditolak
@@ -24,20 +24,22 @@ object Grading:
     }
   }
 
-  // Currying: menerima aturan harga lalu mengembalikan fungsi Grade => Long
+  //currying
   def tentukanHarga(aturan: AturanHarga): Grade => Long = {
     (grade: Grade) => aturan.hargaPerGrade.getOrElse(grade, 0L)
   }
 
+  //pure-function
   def hitungTotalHarga(beratKg: Double, hargaPerKg: Long): Long = {
     math.round(beratKg * hargaPerKg)
   }
 
-  // Function composition: gabungkan penentuan grade dengan penentuan harga
+  //composition
   def rekomendasiHarga(aturan: AturanHarga): ParameterFisik => Long = {
     tentukanGrade.andThen(tentukanHarga(aturan))
   }
 
+  //currying
   def prosesGrading(aturan: AturanHarga)(b: BatchKopi): HasilGrading = {
     val grade = tentukanGrade(b.fisik)
     val harga = tentukanHarga(aturan)(grade)

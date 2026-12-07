@@ -7,18 +7,27 @@ import sikopi.model.Grade
 
 object Dom:
 
+  def maybeEl(id: String): Option[dom.html.Element] =
+    Option(dom.document.getElementById(id)).map(_.asInstanceOf[dom.html.Element])
+
   def el(id: String): dom.html.Element =
-    dom.document.getElementById(id).asInstanceOf[dom.html.Element]
+    maybeEl(id).getOrElse(
+      throw new NoSuchElementException(s"Elemen DOM #$id tidak ditemukan")
+    )
 
   /** Nilai dari <input> atau <select>. */
   def nilai(id: String): String =
-    dom.document.getElementById(id).asInstanceOf[js.Dynamic].value.asInstanceOf[String]
+    maybeEl(id)
+      .map(_.asInstanceOf[js.Dynamic].value.asInstanceOf[String])
+      .getOrElse("")
 
   def setNilai(id: String, v: String): Unit =
-    dom.document.getElementById(id).asInstanceOf[js.Dynamic].value = v
+    maybeEl(id).foreach(_.asInstanceOf[js.Dynamic].value = v)
 
   def angka(id: String): Double =
-    nilai(id).trim.replace(",", ".").toDoubleOption.getOrElse(0.0)
+    nilai(id).trim.replace(",", ".").toDoubleOption
+      .filter(d => !d.isNaN && !d.isInfinite)
+      .getOrElse(0.0)
 
   def semua(selector: String): List[dom.Element] =
     val nl = dom.document.querySelectorAll(selector)
@@ -26,6 +35,14 @@ object Dom:
 
   def saatKlik(e: dom.Element)(aksi: dom.Event => Unit): Unit =
     e.addEventListener("click", (ev: dom.Event) => aksi(ev))
+
+  def saatKlikDelegasi(containerId: String, selector: String)(aksi: dom.Element => Unit): Unit =
+    el(containerId).addEventListener("click", (ev: dom.Event) => {
+      ev.target match
+        case target: dom.Element =>
+          Option(target.closest(selector)).foreach(aksi)
+        case _ => ()
+    })
 
   def saatSubmit(id: String)(aksi: () => Unit): Unit =
     el(id).addEventListener("submit", (ev: dom.Event) => {

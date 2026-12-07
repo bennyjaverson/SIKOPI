@@ -2,14 +2,18 @@ package sikopi.model
 
 import upickle.default.ReadWriter
 
+//immutability
 enum UkuranBiji derives ReadWriter:
   case Besar, Sedang, Kecil
 
+//immutability
 enum Grade derives ReadWriter:
   case Mutu1, Mutu2, Mutu3, Mutu4a, Mutu4b, Mutu5, Mutu6, Ditolak
 
+//immutability
 case class Petani(idPetani: String, nama: String) derives ReadWriter
 
+//immutability
 case class ParameterFisik(
   kadarAir: Double,
   nilaiCacat: Double,
@@ -17,6 +21,7 @@ case class ParameterFisik(
   ukuran: UkuranBiji
 ) derives ReadWriter
 
+//immutability
 case class BatchKopi(
   idBatch: String,
   idPetani: String,
@@ -25,6 +30,7 @@ case class BatchKopi(
   fisik: ParameterFisik
 ) derives ReadWriter
 
+//immutability
 case class HasilGrading(
   idBatch: String,
   grade: Grade,
@@ -32,12 +38,14 @@ case class HasilGrading(
   totalHarga: Long
 ) derives ReadWriter
 
+//immutability
 case class StokKopi(
   idBatch: String,
   grade: Grade,
   beratKg: Double
 ) derives ReadWriter
 
+//immutability
 case class AturanHarga(hargaPerGrade: Map[Grade, Long]) derives ReadWriter
 
 object AturanHarga:
@@ -54,6 +62,7 @@ object AturanHarga:
   ))
 
 // Seluruh data gudang yang disimpan ke file JSON
+//immutability
 case class DataSikopi(
   petani: List[Petani] = Nil,
   batch: List[BatchKopi] = Nil,

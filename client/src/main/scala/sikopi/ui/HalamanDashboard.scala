@@ -12,6 +12,9 @@ object HalamanDashboard:
 
   def muat(): Unit =
     pesan("pesan-dashboard", "", true)
+    el("d-petani").textContent    = "..."
+    el("d-batch").textContent     = "..."
+    el("d-belum").textContent     = "..."
     el("d-stok").textContent      = "Memuat..."
     el("d-pembelian").textContent = "Memuat..."
     el("d-rekap").innerHTML       = tabelMemuat(headerRekap, "Memuat ringkasan gudang...")
@@ -33,8 +36,11 @@ object HalamanDashboard:
             "Belum ada stok kopi di gudang. Catat kiriman di menu Penerimaan Biji Kopi lalu tetapkan mutunya di menu Grading & Harga."
           )
         case Failure(e) =>
-          el("d-stok").textContent      = "0 kg"
-          el("d-pembelian").textContent = "Rp 0"
+          el("d-petani").textContent    = "-"
+          el("d-batch").textContent     = "-"
+          el("d-belum").textContent     = "-"
+          el("d-stok").textContent      = "-"
+          el("d-pembelian").textContent = "-"
           el("d-rekap").innerHTML = tabel(
             headerRekap,
             Nil,

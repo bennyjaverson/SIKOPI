@@ -14,6 +14,7 @@ object HalamanGrading:
   private val headerHasil  = List("ID Batch", "Mutu", "Harga/kg", "Total Harga", "Status Gudang")
   private val headerAturan = List("Kelas Mutu", "Syarat SNI 01-2907-2008", "Harga Beli/kg")
 
+  private var petaBatchMenunggu: Map[String, BatchKopi] = Map.empty
   private var batchMenungguKonfirmasi: Option[String] = None
   private var pemicuTerakhir: Option[dom.html.Element] = None
 
@@ -32,7 +33,7 @@ object HalamanGrading:
 
   private def bukaDialog(b: BatchKopi, tombolPemicu: dom.html.Element): Unit =
     val grade = Grading.tentukanGrade(b.fisik)
-    val harga = Grading.rekomendasiHarga(AturanHarga.standar)(b.fisik)
+    val harga = Grading.tentukanHarga(AturanHarga.standar)(grade)
     val total = Grading.hitungTotalHarga(b.beratKg, harga)
     batchMenungguKonfirmasi = Some(b.idBatch)
     pemicuTerakhir = Some(tombolPemicu)
@@ -48,12 +49,12 @@ object HalamanGrading:
     pemicuTerakhir = None
 
   private def tampilkanBelum(belum: List[BatchKopi]): Unit =
-    val petaBatch = belum.map(b => b.idBatch -> b).toMap
+    petaBatchMenunggu = belum.map(b => b.idBatch -> b).toMap
     el("tabel-belum").innerHTML = tabelHtml(
       headerBelum,
       belum.sortBy(_.idBatch).map { b =>
         val grade = Grading.tentukanGrade(b.fisik)
-        val harga = Grading.rekomendasiHarga(AturanHarga.standar)(b.fisik)
+        val harga = Grading.tentukanHarga(AturanHarga.standar)(grade)
         List(
           s"""<span class="teks-mono">${escape(b.idBatch)}</span>""",
           s"""<span class="teks-mono">${escape(b.tanggal)}</span>""",
@@ -66,12 +67,6 @@ object HalamanGrading:
       },
       "Semua batch sudah selesai digrading. Tambah kiriman baru di menu Penerimaan Biji Kopi apabila ada barang masuk."
     )
-    semua(".btn-proses").foreach { tombol =>
-      saatKlik(tombol) { _ =>
-        val id = tombol.getAttribute("data-batch")
-        petaBatch.get(id).foreach(b => bukaDialog(b, tombol.asInstanceOf[dom.html.Element]))
-      }
-    }
 
   private def tampilkanHasil(hasil: List[HasilGrading]): Unit =
     el("tabel-hasil").innerHTML = tabelHtml(
@@ -132,13 +127,26 @@ object HalamanGrading:
           tampilkanBelum(belum)
           tampilkanHasil(hasil)
         case Failure(e) =>
-          tampilkanBelum(Nil)
-          tampilkanHasil(Nil)
+          petaBatchMenunggu = Map.empty
+          el("tabel-belum").innerHTML = tabel(
+            headerBelum,
+            Nil,
+            "Antrean batch gagal dimuat dari server. Klik Muat Ulang untuk mencoba lagi."
+          )
+          el("tabel-hasil").innerHTML = tabel(
+            headerHasil,
+            Nil,
+            "Riwayat hasil grading gagal dimuat dari server. Klik Muat Ulang untuk mencoba lagi."
+          )
           pesan("pesan-grading", s"Gagal memuat data grading (${e.getMessage}).", false, Some(() => muat()))
       }
 
   def pasang(): Unit =
     tampilkanAturan()
+    saatKlikDelegasi("tabel-belum", ".btn-proses") { tombol =>
+      val id = tombol.getAttribute("data-batch")
+      petaBatchMenunggu.get(id).foreach(b => bukaDialog(b, tombol.asInstanceOf[dom.html.Element]))
+    }
     saatKlik(el("btn-batal-grading"))(_ => tutupDialog())
     saatKlik(el("btn-konfirmasi-grading"))(_ => eksekusiProses())
     el("dialog-grading").addEventListener("close", (_: dom.Event) => {

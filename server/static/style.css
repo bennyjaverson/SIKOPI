@@ -15,7 +15,7 @@
   /* Teks & garis dengan rasio kontras WCAG AA terukur */
   --teks: #2b211b;
   --teks-redup: #5c493d;
-  --batas-kontrol: #877265;
+  --batas-kontrol: #735f53;
   --garis: #d8c8b8;
 
   /* Bilah navigasi */
@@ -451,6 +451,7 @@ select {
   border-radius: 2px;
   font-family: inherit;
   font-size: 0.95rem;
+  scroll-margin-top: 1rem;
   transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
@@ -547,6 +548,41 @@ select:focus {
   transform: translateY(1px);
 }
 
+.grup-aksi-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.baris-cari {
+  margin-bottom: 0.75rem;
+}
+
+.aksi-tabel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tombol-kecil {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.tombol-bahaya {
+  background-color: var(--merah-latar);
+  color: var(--merah);
+  border-color: var(--merah-garis);
+  background-image: linear-gradient(var(--merah), var(--merah));
+}
+
+.tombol-bahaya:hover:not(:disabled) {
+  color: #ffffff;
+  border-color: var(--merah);
+}
+
 button:disabled {
   opacity: 0.62;
   border-style: dashed;
@@ -556,12 +592,21 @@ button:disabled {
 /* ================= PREVIEW & PESAN STATUS ================= */
 .preview {
   background: var(--permukaan-aksen);
-  border: 1px solid var(--batas-kontrol);
-  border-left: 4px solid var(--kopi-muda);
+  border: 1.5px solid var(--batas-kontrol);
   border-radius: 2px;
   padding: 0.8rem 0.95rem;
   margin: 1rem 0;
   font-size: 0.92rem;
+}
+
+.preview.lulus {
+  background: var(--hijau-latar);
+  border-color: var(--hijau-garis);
+}
+
+.preview.tolak {
+  background: var(--merah-latar);
+  border-color: var(--merah-garis);
 }
 
 .preview strong {
@@ -574,8 +619,7 @@ button:disabled {
   margin: 0 0 1rem;
   font-size: 0.92rem;
   font-weight: 600;
-  border: 1px solid var(--batas-kontrol);
-  border-left-width: 4px;
+  border: 1.5px solid var(--batas-kontrol);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

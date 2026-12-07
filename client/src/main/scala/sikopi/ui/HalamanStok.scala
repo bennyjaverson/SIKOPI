@@ -58,6 +58,7 @@ object HalamanStok:
     el("tabel-rekap").innerHTML = tabelMemuat(headerRekap, "Memuat rekapitulasi stok...")
     el("tabel-stok").innerHTML  = tabelMemuat(headerDetail, "Memuat rincian stok per batch...")
 
+    //chaining
     val query = List("grade" -> nilai("f-grade"), "dari" -> nilai("f-dari"), "sampai" -> nilai("f-sampai"))
       .filter { case (_, v) => v.nonEmpty }
       .map { case (k, v) => s"$k=${js.URIUtils.encodeURIComponent(v)}" }
@@ -69,7 +70,17 @@ object HalamanStok:
         tampilkan(rekap)
         pesan("pesan-stok", "", true)
       case Failure(e) =>
-        tampilkan(RekapStok(Map.empty, 0.0, Nil))
+        el("total-stok").textContent = "-"
+        el("tabel-rekap").innerHTML = tabel(
+          headerRekap,
+          Nil,
+          "Rekapitulasi stok gagal dimuat dari server. Klik Muat Ulang untuk mencoba lagi."
+        )
+        el("tabel-stok").innerHTML = tabel(
+          headerDetail,
+          Nil,
+          "Rincian stok per batch gagal dimuat dari server. Klik Muat Ulang untuk mencoba lagi."
+        )
         pesan("pesan-stok", s"Gagal memuat data stok (${e.getMessage}).", false, Some(() => muat()))
     }
 

@@ -123,7 +123,7 @@
 
           <div class="dua-kolom">
             <form id="form-petani" class="panel">
-              <h3>Tambah Petani</h3>
+              <h3 id="judul-form-petani">Tambah Petani</h3>
               <p class="petunjuk-panel">Kode petani dibuat otomatis berurutan mulai P001.</p>
               <div class="bidang">
                 <label for="in-nama-petani">Nama lengkap petani</label>
@@ -136,13 +136,18 @@
                   required
                 />
               </div>
-              <button type="submit" id="btn-simpan-petani" class="tombol-cair">
-                Simpan Petani
-              </button>
+              <div class="grup-aksi-form">
+                <button type="submit" id="btn-simpan-petani" class="tombol-cair">
+                  Simpan Petani
+                </button>
+                <button type="button" id="btn-batal-edit-petani" class="tombol-sekunder hidden">
+                  Batal Edit
+                </button>
+              </div>
             </form>
 
             <form id="form-batch" class="panel">
-              <h3>Catat Batch Penerimaan</h3>
+              <h3 id="judul-form-batch">Catat Batch Penerimaan</h3>
               <p class="petunjuk-panel">
                 Input persen memakai skala 0 sampai 100%. Syarat lulus SNI: kadar air maks. 12,5%, kadar kotoran maks. 0,5%, nilai cacat maks. 225.
               </p>
@@ -220,9 +225,14 @@
 
               <div id="preview" class="preview" aria-live="polite"></div>
 
-              <button type="submit" id="btn-simpan-batch" class="tombol-cair">
-                Simpan Batch Penerimaan
-              </button>
+              <div class="grup-aksi-form">
+                <button type="submit" id="btn-simpan-batch" class="tombol-cair">
+                  Simpan Batch Penerimaan
+                </button>
+                <button type="button" id="btn-batal-edit-batch" class="tombol-sekunder hidden">
+                  Batal Edit
+                </button>
+              </div>
             </form>
           </div>
 
@@ -236,6 +246,15 @@
 
             <div class="blok-bagian">
               <h3>Daftar Batch Penerimaan</h3>
+              <div class="bidang baris-cari">
+                <label for="cari-batch">Cari batch penerimaan</label>
+                <input
+                  id="cari-batch"
+                  type="search"
+                  placeholder="Ketik ID batch, nama petani, tanggal, atau ukuran"
+                  autocomplete="off"
+                />
+              </div>
               <div class="bungkus-tabel">
                 <table id="tabel-batch" aria-label="Daftar batch penerimaan kopi"></table>
               </div>
@@ -329,7 +348,7 @@
       </main>
 
       <footer class="kaki-utama">
-        <p>© 2026 SIKOPI — Sistem Grading, Penetapan Harga, dan Manajemen Stok Biji Kopi (Acuan SNI 2907:2008).</p>
+        <p>© 2026 SIKOPI: Sistem Grading, Penetapan Harga, dan Manajemen Stok Biji Kopi (Acuan SNI 2907:2008).</p>
       </footer>
     </div>
 
@@ -341,6 +360,18 @@
         <div class="aksi-dialog">
           <button type="button" id="btn-batal-grading" class="tombol-sekunder">Batal</button>
           <button type="button" id="btn-konfirmasi-grading" class="tombol-cair">Ya, Proses Grading</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="dialog-hapus" class="dialog-konfirmasi" aria-labelledby="judul-dialog-hapus">
+      <div class="isi-modal">
+        <p class="stempel-dialog">KONFIRMASI HAPUS</p>
+        <h3 id="judul-dialog-hapus">Hapus data terpilih?</h3>
+        <p id="teks-dialog-hapus" class="deskripsi-dialog"></p>
+        <div class="aksi-dialog">
+          <button type="button" id="btn-batal-hapus" class="tombol-sekunder">Batal</button>
+          <button type="button" id="btn-konfirmasi-hapus" class="tombol-cair tombol-bahaya">Ya, Hapus</button>
         </div>
       </div>
     </dialog>

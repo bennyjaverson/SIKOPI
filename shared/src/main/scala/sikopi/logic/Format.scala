@@ -4,12 +4,13 @@ import sikopi.model.Grade
 
 object Format:
 
+  //rekursi
   private def pisahRibuan(teks: String): String = {
     if teks.length <= 3 then teks
     else pisahRibuan(teks.dropRight(3)) + "." + teks.takeRight(3)
   }
 
-  // Rekursi string: 1250000 menjadi "Rp 1.250.000"
+  //rekursi
   def rupiah(n: Long): String = {
     if n < 0 then "-Rp " + pisahRibuan((-n).toString)
     else "Rp " + pisahRibuan(n.toString)

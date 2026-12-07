@@ -28,7 +28,20 @@ object Main extends cask.MainRoutes:
 
   private def bacaBody[A: Reader](req: cask.Request): Either[String, A] =
     try Right(read[A](req.text()))
-    catch case _: Exception => Left("Format data tidak valid")
+    catch
+      case e: ujson.ParseException      => Left(s"Format JSON tidak valid: ${e.getMessage}")
+      case e: upickle.core.AbortException => Left(s"Field data tidak sesuai: ${e.getMessage}")
+      case _: Exception                  => Left("Format data tidak valid")
+
+  private def ubahState[A](f: DataSikopi => Either[String, (DataSikopi, A)]): Either[String, A] =
+    JsonStore.ubah { d =>
+      f(d) match
+        case Left(err)        => (d, Left(err))
+        case Right((baru, a)) => (baru, Right(a))
+    }
+
+  private def hapusState(f: DataSikopi => Either[String, DataSikopi]): Either[String, Map[String, Boolean]] =
+    ubahState(d => f(d).map(baru => (baru, Map("terhapus" -> true))))
 
   // Halaman utama & file statis
   @cask.get("/")
@@ -65,6 +78,17 @@ object Main extends cask.MainRoutes:
             }
     hasil(respons)
 
+  @cask.put("/api/petani/:idPetani")
+  def ubahPetani(idPetani: String, req: cask.Request): cask.Response[String] =
+    val respons = bacaBody[InputPetani](req).flatMap { input =>
+      ubahState(d => Penerimaan.ubahNamaPetani(d, idPetani, input.nama))
+    }
+    hasil(respons)
+
+  @cask.delete("/api/petani/:idPetani")
+  def hapusPetani(idPetani: String): cask.Response[String] =
+    hasil(hapusState(d => Penerimaan.hapusPetani(d, idPetani)))
+
   @cask.get("/api/batch")
   def daftarBatch(): cask.Response[String] =
     json(JsonStore.muat().batch)
@@ -88,15 +112,25 @@ object Main extends cask.MainRoutes:
             fisik    = input.fisik
           )
           val idPetaniTerdaftar = d.petani.map(p => p.idPetani).toSet
-          val kesalahan         = Penerimaan.daftarKesalahan(batchBaru, idPetaniTerdaftar)
-
-          if kesalahan.isEmpty then
+          if Penerimaan.validasiPenerimaan(batchBaru, idPetaniTerdaftar) then
             val dataBaru = d.copy(batch = d.batch :+ batchBaru)
             (dataBaru, Right(batchBaru))
           else
-            (d, Left(kesalahan.mkString("; ")))
+            val pesan = Penerimaan.daftarKesalahan(batchBaru, idPetaniTerdaftar).mkString("; ")
+            (d, Left(pesan))
         }
     hasil(respons)
+
+  @cask.put("/api/batch/:idBatch")
+  def ubahBatch(idBatch: String, req: cask.Request): cask.Response[String] =
+    val respons = bacaBody[InputBatch](req).flatMap { input =>
+      ubahState(d => Penerimaan.ubahBatch(d, idBatch, input))
+    }
+    hasil(respons)
+
+  @cask.delete("/api/batch/:idBatch")
+  def hapusBatch(idBatch: String): cask.Response[String] =
+    hasil(hapusState(d => Penerimaan.hapusBatch(d, idBatch)))
 
   // Modul grading & penetapan harga
   @cask.get("/api/aturan-harga")

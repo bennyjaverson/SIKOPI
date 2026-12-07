@@ -50,6 +50,7 @@ lazy val server = project
     run / baseDirectory := baseDirectory.value,
     (Compile / run) := (Compile / run).dependsOn(client / Compile / fastLinkJS).evaluated,
     libraryDependencies ++= Seq(
-      "com.lihaoyi" %% "cask" % "0.11.3"
+      "com.lihaoyi"   %% "cask"  % "0.11.3",
+      "org.scalameta" %% "munit" % "1.0.2" % Test
     )
   )
