@@ -9,26 +9,82 @@ import Dom.*
 
 object HalamanStok:
 
-  private val headerRekap  = List("Grade", "Total Berat", "Persentase", "Proporsi")
-  private val headerDetail = List("ID Batch", "Grade", "Berat Tersimpan")
+  private val headerDasbor = List("Grade", "Total Berat", "Persentase", "Proporsi")
+  private val headerStok   = List("Grade", "Total Berat", "Persentase", "Jumlah Batch")
 
-  /** Dipakai juga oleh dashboard. Urutan mengikuti urutan Grade. */
-  def tabelRekap(
-    rekap: RekapStok,
-    pesanKosong: String = "Tidak ada stok yang sesuai untuk ditampilkan."
-  ): String =
-    val baris = Grade.values.toList.flatMap { g =>
+  private def warnaGrade(g: Grade): String = g match
+    case Grade.Mutu1   => "#2e7d32"
+    case Grade.Mutu2   => "#3b2a20"
+    case Grade.Mutu3   => "#9c6334"
+    case Grade.Mutu4a  => "#d49b4b"
+    case Grade.Mutu4b  => "#6c7a58"
+    case Grade.Mutu5   => "#7a685d"
+    case Grade.Mutu6   => "#b8a99a"
+    case Grade.Ditolak => "#a31d1d"
+
+  private def dataRekap(rekap: RekapStok): List[(Grade, Double, Double)] =
+    Grade.values.toList.flatMap { g =>
       rekap.perGrade.get(g).map { berat =>
         val persen = if rekap.total > 0 then berat / rekap.total * 100 else 0.0
-        List(
-          badge(g),
-          s"""<span class="teks-mono">${escape(Format.kg(berat))}</span>""",
-          s"""<span class="teks-mono">${escape(Format.persen(persen))}</span>""",
-          s"""<div class="bar" role="img" aria-label="Proporsi ${escape(Format.labelGrade(g))} sebesar ${escape(Format.persen(persen))}"><span style="width:${Format.angka(persen)}%"></span></div>"""
-        )
+        (g, berat, persen)
       }
     }
-    tabelHtml(headerRekap, baris, pesanKosong)
+
+  /** Dipakai oleh dashboard (bar proporsi) dan halaman stok (jumlah batch). */
+  def tabelRekap(
+    rekap: RekapStok,
+    pesanKosong: String = "Tidak ada stok yang sesuai untuk ditampilkan.",
+    pakaiJumlahBatch: Boolean = false
+  ): String =
+    val header       = if pakaiJumlahBatch then headerStok else headerDasbor
+    val jumlahBatch  = rekap.detail.groupBy(_.grade).view.mapValues(_.size).toMap
+    val baris = dataRekap(rekap).map { case (g, berat, persen) =>
+      val kolomKeempat =
+        if pakaiJumlahBatch then s"""<span class="teks-mono">${jumlahBatch.getOrElse(g, 0)} batch</span>"""
+        else s"""<div class="bar" role="img" aria-label="Proporsi ${escape(Format.labelGrade(g))} sebesar ${escape(Format.persen(persen))}"><span style="width:${Format.angka(persen)}%"></span></div>"""
+      List(
+        badge(g),
+        s"""<span class="teks-mono">${escape(Format.kg(berat))}</span>""",
+        s"""<span class="teks-mono">${escape(Format.persen(persen))}</span>""",
+        kolomKeempat
+      )
+    }
+    tabelHtml(header, baris, pesanKosong)
+
+  /** Diagram donat SVG sederhana berdasarkan persentase berat tiap kelas mutu. */
+  private def diagramDonut(rekap: RekapStok): String =
+    val irisan = dataRekap(rekap).filter { case (_, berat, _) => berat > 0 }
+    if rekap.total <= 0 || irisan.isEmpty then
+      """<p class="petunjuk-panel">Belum ada data stok untuk divisualisasikan.</p>"""
+    else
+      // pathLength="100" membuat keliling = 100 agar nilai persen bisa dipakai langsung
+      val posisiAwal = irisan.scanLeft(0.0)((acc, item) => acc + item._3)
+      val segmen = irisan.zip(posisiAwal).map { case ((g, berat, persen), posisi) =>
+        val label = Format.labelGrade(g)
+        s"""<circle cx="21" cy="21" r="15" fill="none" stroke="${warnaGrade(g)}" stroke-width="6" pathLength="100" stroke-dasharray="$persen 100" stroke-dashoffset="${-posisi}" transform="rotate(-90 21 21)"><title>${escape(label)}: ${escape(Format.kg(berat))} (${escape(Format.persen(persen))})</title></circle>"""
+      }.mkString
+
+      val legenda = irisan.map { case (g, berat, persen) =>
+        s"""<li>
+           |  <span class="kotak-warna" style="background:${warnaGrade(g)}" aria-hidden="true"></span>
+           |  <span class="nama-legenda">${escape(Format.labelGrade(g))}</span>
+           |  <span class="nilai-legenda teks-mono">${escape(Format.kg(berat))} (${escape(Format.persen(persen))})</span>
+           |</li>""".stripMargin
+      }.mkString
+
+      s"""<div class="wadah-donut">
+         |  <div class="bingkai-donut">
+         |    <svg class="svg-donut" viewBox="0 0 42 42" role="img" aria-label="Diagram proporsi stok kopi per kelas mutu">
+         |      <circle cx="21" cy="21" r="15" fill="none" stroke="var(--permukaan-aksen)" stroke-width="6"></circle>
+         |      $segmen
+         |    </svg>
+         |    <div class="tengah-donut">
+         |      <span>Total Stok</span>
+         |      <strong class="teks-mono">${escape(Format.kg(rekap.total))}</strong>
+         |    </div>
+         |  </div>
+         |  <ul class="legenda-donut">$legenda</ul>
+         |</div>""".stripMargin
 
   private def sedangDifilter(): Boolean =
     List("f-grade", "f-dari", "f-sampai").exists(id => nilai(id).trim.nonEmpty)
@@ -41,22 +97,12 @@ object HalamanStok:
         "Gudang belum memiliki stok masuk. Proses grading batch kopi terlebih dahulu di menu Grading & Harga."
 
     el("total-stok").textContent = Format.kg(rekap.total)
-    el("tabel-rekap").innerHTML  = tabelRekap(rekap, kosongMsg)
-    el("tabel-stok").innerHTML = tabelHtml(
-      headerDetail,
-      rekap.detail.map { s =>
-        List(
-          s"""<span class="teks-mono">${escape(s.idBatch)}</span>""",
-          badge(s.grade),
-          s"""<span class="teks-mono">${escape(Format.kg(s.beratKg))}</span>"""
-        )
-      },
-      kosongMsg
-    )
+    el("tabel-rekap").innerHTML  = tabelRekap(rekap, kosongMsg, pakaiJumlahBatch = true)
+    el("diagram-stok").innerHTML = diagramDonut(rekap)
 
   def muat(): Unit =
-    el("tabel-rekap").innerHTML = tabelMemuat(headerRekap, "Memuat rekapitulasi stok...")
-    el("tabel-stok").innerHTML  = tabelMemuat(headerDetail, "Memuat rincian stok per batch...")
+    el("tabel-rekap").innerHTML  = tabel(headerStok, Nil, "Memuat rekapitulasi stok...")
+    el("diagram-stok").innerHTML = """<p class="petunjuk-panel">Memuat diagram proporsi...</p>"""
 
     //chaining
     val query = List("grade" -> nilai("f-grade"), "dari" -> nilai("f-dari"), "sampai" -> nilai("f-sampai"))
@@ -70,17 +116,13 @@ object HalamanStok:
         tampilkan(rekap)
         pesan("pesan-stok", "", true)
       case Failure(e) =>
-        el("total-stok").textContent = "-"
-        el("tabel-rekap").innerHTML = tabel(
-          headerRekap,
+        el("total-stok").textContent  = "-"
+        el("tabel-rekap").innerHTML  = tabel(
+          headerStok,
           Nil,
           "Rekapitulasi stok gagal dimuat dari server. Klik Muat Ulang untuk mencoba lagi."
         )
-        el("tabel-stok").innerHTML = tabel(
-          headerDetail,
-          Nil,
-          "Rincian stok per batch gagal dimuat dari server. Klik Muat Ulang untuk mencoba lagi."
-        )
+        el("diagram-stok").innerHTML = """<p class="petunjuk-panel">Diagram tidak dapat ditampilkan karena data gagal dimuat.</p>"""
         pesan("pesan-stok", s"Gagal memuat data stok (${e.getMessage}).", false, Some(() => muat()))
     }
 

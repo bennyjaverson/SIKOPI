@@ -40,8 +40,13 @@ object Main extends cask.MainRoutes:
         case Right((baru, a)) => (baru, Right(a))
     }
 
-  private def hapusState(f: DataSikopi => Either[String, DataSikopi]): Either[String, Map[String, Boolean]] =
-    ubahState(d => f(d).map(baru => (baru, Map("terhapus" -> true))))
+  private def simpanBody[B: Reader, A: Writer](
+    req: cask.Request
+  )(f: (DataSikopi, B) => Either[String, (DataSikopi, A)]): cask.Response[String] =
+    hasil(bacaBody[B](req).flatMap(input => ubahState(d => f(d, input))))
+
+  private def hapusState(f: DataSikopi => Either[String, DataSikopi]): cask.Response[String] =
+    hasil(ubahState(d => f(d).map(baru => (baru, Map("terhapus" -> true)))))
 
   // Halaman utama & file statis
   @cask.get("/")
@@ -57,37 +62,22 @@ object Main extends cask.MainRoutes:
   def ringkasan(): cask.Response[String] =
     json(Stok.ringkasan(JsonStore.muat()))
 
-  // Modul penerimaan
+  // Modul petani & penerimaan
   @cask.get("/api/petani")
   def daftarPetani(): cask.Response[String] =
     json(JsonStore.muat().petani)
 
   @cask.post("/api/petani")
   def tambahPetani(req: cask.Request): cask.Response[String] =
-    val respons = bacaBody[InputPetani](req) match
-      case Left(err) => Left(err)
-      case Right(input) =>
-        Penerimaan.validasiNamaPetani(input.nama) match
-          case Left(err) => Left(err)
-          case Right(namaBersih) =>
-            JsonStore.ubah[Either[String, Petani]] { d =>
-              val idBaru     = Penerimaan.idBerikutnya("P", d.petani.map(p => p.idPetani))
-              val petaniBaru = Petani(idBaru, namaBersih)
-              val dataBaru   = d.copy(petani = d.petani :+ petaniBaru)
-              (dataBaru, Right(petaniBaru))
-            }
-    hasil(respons)
+    simpanBody[InputPetani, Petani](req)((d, in) => Penerimaan.tambahPetani(d, in.nama))
 
   @cask.put("/api/petani/:idPetani")
   def ubahPetani(idPetani: String, req: cask.Request): cask.Response[String] =
-    val respons = bacaBody[InputPetani](req).flatMap { input =>
-      ubahState(d => Penerimaan.ubahNamaPetani(d, idPetani, input.nama))
-    }
-    hasil(respons)
+    simpanBody[InputPetani, Petani](req)((d, in) => Penerimaan.ubahNamaPetani(d, idPetani, in.nama))
 
   @cask.delete("/api/petani/:idPetani")
   def hapusPetani(idPetani: String): cask.Response[String] =
-    hasil(hapusState(d => Penerimaan.hapusPetani(d, idPetani)))
+    hapusState(d => Penerimaan.hapusPetani(d, idPetani))
 
   @cask.get("/api/batch")
   def daftarBatch(): cask.Response[String] =
@@ -100,37 +90,15 @@ object Main extends cask.MainRoutes:
 
   @cask.post("/api/batch")
   def tambahBatch(req: cask.Request): cask.Response[String] =
-    val respons = bacaBody[InputBatch](req) match
-      case Left(err) => Left(err)
-      case Right(input) =>
-        JsonStore.ubah[Either[String, BatchKopi]] { d =>
-          val batchBaru = BatchKopi(
-            idBatch  = Penerimaan.idBerikutnya("B", d.batch.map(b => b.idBatch)),
-            idPetani = input.idPetani,
-            tanggal  = input.tanggal.trim,
-            beratKg  = input.beratKg,
-            fisik    = input.fisik
-          )
-          val idPetaniTerdaftar = d.petani.map(p => p.idPetani).toSet
-          if Penerimaan.validasiPenerimaan(batchBaru, idPetaniTerdaftar) then
-            val dataBaru = d.copy(batch = d.batch :+ batchBaru)
-            (dataBaru, Right(batchBaru))
-          else
-            val pesan = Penerimaan.daftarKesalahan(batchBaru, idPetaniTerdaftar).mkString("; ")
-            (d, Left(pesan))
-        }
-    hasil(respons)
+    simpanBody[InputBatch, BatchKopi](req)(Penerimaan.tambahBatch)
 
   @cask.put("/api/batch/:idBatch")
   def ubahBatch(idBatch: String, req: cask.Request): cask.Response[String] =
-    val respons = bacaBody[InputBatch](req).flatMap { input =>
-      ubahState(d => Penerimaan.ubahBatch(d, idBatch, input))
-    }
-    hasil(respons)
+    simpanBody[InputBatch, BatchKopi](req)((d, in) => Penerimaan.ubahBatch(d, idBatch, in))
 
   @cask.delete("/api/batch/:idBatch")
   def hapusBatch(idBatch: String): cask.Response[String] =
-    hasil(hapusState(d => Penerimaan.hapusBatch(d, idBatch)))
+    hapusState(d => Penerimaan.hapusBatch(d, idBatch))
 
   // Modul grading & penetapan harga
   @cask.get("/api/aturan-harga")
@@ -143,24 +111,7 @@ object Main extends cask.MainRoutes:
 
   @cask.post("/api/grading/:idBatch")
   def prosesGrading(idBatch: String): cask.Response[String] =
-    val respons = JsonStore.ubah[Either[String, HasilGrading]] { d =>
-      val sudahAda = d.grading.exists(h => h.idBatch == idBatch)
-      if sudahAda then
-        (d, Left(s"Batch $idBatch sudah digrading"))
-      else
-        d.batch.find(b => b.idBatch == idBatch) match
-          case None =>
-            (d, Left(s"Batch $idBatch tidak ditemukan"))
-          case Some(batch) =>
-            val hasilGrading = Grading.prosesGrading(AturanHarga.standar)(batch)
-            val tambahanStok = Stok.catatStokMasuk(batch, hasilGrading).toList
-            val dataBaru = d.copy(
-              grading = d.grading :+ hasilGrading,
-              stok    = d.stok ++ tambahanStok
-            )
-            (dataBaru, Right(hasilGrading))
-    }
-    hasil(respons)
+    hasil(ubahState(d => Grading.jalankanGrading(AturanHarga.standar, d, idBatch)))
 
   // Modul manajemen stok
   @cask.get("/api/stok")
@@ -169,9 +120,9 @@ object Main extends cask.MainRoutes:
 
   @cask.get("/api/stok/rekap")
   def rekapStok(grade: String = "", dari: String = "", sampai: String = ""): cask.Response[String] =
-    val d          = JsonStore.muat()
-    val pilihGrade = Grade.values.find(g => g.toString == grade)
-    val stokPeriode = Stok.stokDalamPeriode(d.stok, d.batch, dari, sampai)
+    val d            = JsonStore.muat()
+    val pilihGrade   = Grade.values.find(_.toString == grade)
+    val stokPeriode  = Stok.stokDalamPeriode(d.stok, d.batch, dari, sampai)
     val stokTerpilih = Stok.filterGrade(stokPeriode, pilihGrade)
     json(Stok.buatRekap(stokTerpilih))
 

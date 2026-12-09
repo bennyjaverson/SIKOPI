@@ -7,6 +7,10 @@
     {
       "idPetani": "P002",
       "nama": "Hytam"
+    },
+    {
+      "idPetani": "P003",
+      "nama": "Davina"
     }
   ],
   "batch": [
@@ -45,6 +49,42 @@
         "kadarKotoran": 0.2,
         "ukuran": "Sedang"
       }
+    },
+    {
+      "idBatch": "B004",
+      "idPetani": "P003",
+      "tanggal": "2026-12-09",
+      "beratKg": 100,
+      "fisik": {
+        "kadarAir": 10,
+        "nilaiCacat": 30,
+        "kadarKotoran": 0.4,
+        "ukuran": "Besar"
+      }
+    },
+    {
+      "idBatch": "B005",
+      "idPetani": "P001",
+      "tanggal": "2026-12-09",
+      "beratKg": 45,
+      "fisik": {
+        "kadarAir": 12,
+        "nilaiCacat": 160,
+        "kadarKotoran": 0.2,
+        "ukuran": "Sedang"
+      }
+    },
+    {
+      "idBatch": "B006",
+      "idPetani": "P003",
+      "tanggal": "2026-12-09",
+      "beratKg": 500,
+      "fisik": {
+        "kadarAir": 10,
+        "nilaiCacat": 20,
+        "kadarKotoran": 0.4,
+        "ukuran": "Sedang"
+      }
     }
   ],
   "grading": [
@@ -65,6 +105,24 @@
       "grade": "Mutu2",
       "hargaPerKg": 66000,
       "totalHarga": 13200000
+    },
+    {
+      "idBatch": "B004",
+      "grade": "Mutu3",
+      "hargaPerKg": 62000,
+      "totalHarga": 6200000
+    },
+    {
+      "idBatch": "B005",
+      "grade": "Mutu6",
+      "hargaPerKg": 45000,
+      "totalHarga": 2025000
+    },
+    {
+      "idBatch": "B006",
+      "grade": "Mutu2",
+      "hargaPerKg": 66000,
+      "totalHarga": 33000000
     }
   ],
   "stok": [
@@ -77,6 +135,21 @@
       "idBatch": "B003",
       "grade": "Mutu2",
       "beratKg": 200
+    },
+    {
+      "idBatch": "B004",
+      "grade": "Mutu3",
+      "beratKg": 100
+    },
+    {
+      "idBatch": "B005",
+      "grade": "Mutu6",
+      "beratKg": 45
+    },
+    {
+      "idBatch": "B006",
+      "grade": "Mutu2",
+      "beratKg": 500
     }
   ]
 }

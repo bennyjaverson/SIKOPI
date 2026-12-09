@@ -65,7 +65,7 @@ object Stok:
   def rekapPerGrade(daftar: List[StokKopi]): Map[Grade, Double] = {
     daftar
       .groupBy(_.grade)
-      .map { case (grade, daftarStok) => grade -> jumlahRekursif(beratPerGrade(daftarStok, grade)) }
+      .map { case (grade, daftarStok) => grade -> jumlahRekursif(olahStok(daftarStok, ambilBerat)) }
   }
 
   //pure-function

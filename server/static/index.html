@@ -26,16 +26,20 @@
           <span class="nomor-menu" aria-hidden="true">01</span>
           <span>Dashboard</span>
         </button>
-        <button type="button" data-page="penerimaan">
+        <button type="button" data-page="petani">
           <span class="nomor-menu" aria-hidden="true">02</span>
+          <span>Data Petani</span>
+        </button>
+        <button type="button" data-page="penerimaan">
+          <span class="nomor-menu" aria-hidden="true">03</span>
           <span>Penerimaan Biji Kopi</span>
         </button>
         <button type="button" data-page="grading">
-          <span class="nomor-menu" aria-hidden="true">03</span>
+          <span class="nomor-menu" aria-hidden="true">04</span>
           <span>Grading &amp; Harga</span>
         </button>
         <button type="button" data-page="stok">
-          <span class="nomor-menu" aria-hidden="true">04</span>
+          <span class="nomor-menu" aria-hidden="true">05</span>
           <span>Manajemen Stok</span>
         </button>
       </nav>
@@ -108,158 +112,222 @@
           </div>
         </section>
 
+        <!-- ================= DATA PETANI ================= -->
+        <section id="petani" class="page hidden" aria-labelledby="judul-petani">
+          <div class="kepala-halaman">
+            <div>
+              <h2 id="judul-petani">Data Petani</h2>
+              <p class="subjudul-halaman">
+                Daftar petani pemasok biji kopi yang terdaftar di gudang.
+              </p>
+            </div>
+            <button type="button" id="btn-tambah-petani" class="tombol-cair">
+              + Tambah Petani Baru
+            </button>
+          </div>
+
+          <div id="pesan-petani" class="pesan kosong" role="status" aria-live="polite"></div>
+
+          <div class="kepala-tabel">
+            <h3>Daftar Petani</h3>
+            <div class="bidang cari-ringkas">
+              <label for="cari-petani">Cari petani</label>
+              <input
+                id="cari-petani"
+                type="search"
+                placeholder="Ketik ID atau nama petani"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="bungkus-tabel">
+            <table id="tabel-petani" aria-label="Daftar petani terdaftar"></table>
+          </div>
+        </section>
+
+        <!-- ================= FORM PETANI ================= -->
+        <section id="petani-form" class="page hidden" aria-labelledby="judul-halaman-petani-form">
+          <div class="kepala-halaman">
+            <div>
+              <h2 id="judul-halaman-petani-form">Tambah Petani Baru</h2>
+              <p class="subjudul-halaman">
+                Kode petani dibuat otomatis berurutan mulai P001.
+              </p>
+            </div>
+            <button type="button" id="btn-kembali-petani" class="tombol-sekunder">
+              ← Kembali ke Daftar Petani
+            </button>
+          </div>
+
+          <div id="pesan-petani-form" class="pesan kosong" role="status" aria-live="polite"></div>
+
+          <form id="form-petani" class="panel panel-form-sempit">
+            <div class="bidang">
+              <label for="in-nama-petani">Nama lengkap petani</label>
+              <input
+                id="in-nama-petani"
+                type="text"
+                maxlength="100"
+                placeholder="Ketik nama petani pemasok"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="grup-aksi-form">
+              <button type="submit" id="btn-simpan-petani" class="tombol-cair">
+                Simpan Petani
+              </button>
+              <button type="button" id="btn-batal-edit-petani" class="tombol-sekunder">
+                Batal
+              </button>
+            </div>
+          </form>
+        </section>
+
         <!-- ================= PENERIMAAN ================= -->
         <section id="penerimaan" class="page hidden" aria-labelledby="judul-penerimaan">
           <div class="kepala-halaman">
             <div>
               <h2 id="judul-penerimaan">Penerimaan Biji Kopi</h2>
               <p class="subjudul-halaman">
-                Daftarkan petani pemasok baru dan catat hasil uji fisik sampel 300 gram untuk setiap kiriman.
+                Daftar kiriman biji kopi yang diterima beserta hasil uji fisik sampel 300 gram.
               </p>
             </div>
+            <button type="button" id="btn-tambah-batch" class="tombol-cair">
+              + Tambah Batch Baru
+            </button>
           </div>
 
           <div id="pesan-penerimaan" class="pesan kosong" role="status" aria-live="polite"></div>
 
-          <div class="dua-kolom">
-            <form id="form-petani" class="panel">
-              <h3 id="judul-form-petani">Tambah Petani</h3>
-              <p class="petunjuk-panel">Kode petani dibuat otomatis berurutan mulai P001.</p>
+          <div class="kepala-tabel">
+            <h3>Daftar Batch Penerimaan</h3>
+            <div class="bidang cari-ringkas">
+              <label for="cari-batch">Cari batch penerimaan</label>
+              <input
+                id="cari-batch"
+                type="search"
+                placeholder="Ketik ID batch, nama petani, tanggal, atau ukuran"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <div class="bungkus-tabel">
+            <table id="tabel-batch" aria-label="Daftar batch penerimaan kopi"></table>
+          </div>
+        </section>
+
+        <!-- ================= FORM PENERIMAAN ================= -->
+        <section id="penerimaan-form" class="page hidden" aria-labelledby="judul-halaman-penerimaan-form">
+          <div class="kepala-halaman">
+            <div>
+              <h2 id="judul-halaman-penerimaan-form">Tambah Batch Penerimaan</h2>
+              <p class="subjudul-halaman">
+                Input persen memakai skala 0 sampai 100%. Syarat lulus SNI: kadar air maks. 12,5%, kadar kotoran maks. 0,5%, nilai cacat maks. 225.
+              </p>
+            </div>
+            <button type="button" id="btn-kembali-penerimaan" class="tombol-sekunder">
+              ← Kembali ke Daftar Batch
+            </button>
+          </div>
+
+          <div id="pesan-penerimaan-form" class="pesan kosong" role="status" aria-live="polite"></div>
+
+          <form id="form-batch" class="panel">
+            <div class="grid-input">
               <div class="bidang">
-                <label for="in-nama-petani">Nama lengkap petani</label>
+                <label for="in-petani">Petani pemasok</label>
+                <div class="grup-pilih-petani">
+                  <select id="in-petani" required></select>
+                  <button
+                    type="button"
+                    id="btn-ke-petani"
+                    class="tombol-sekunder tombol-kecil"
+                    title="Daftarkan petani baru di halaman Data Petani"
+                  >
+                    + Petani
+                  </button>
+                </div>
+              </div>
+
+              <div class="bidang">
+                <label for="in-tanggal">Tanggal penerimaan</label>
+                <input id="in-tanggal" type="date" required />
+              </div>
+
+              <div class="bidang">
+                <label for="in-berat">Berat bersih (kg)</label>
                 <input
-                  id="in-nama-petani"
-                  type="text"
-                  maxlength="100"
-                  placeholder="Ketik nama petani pemasok"
-                  autocomplete="off"
+                  id="in-berat"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="Contoh: 50"
                   required
                 />
               </div>
-              <div class="grup-aksi-form">
-                <button type="submit" id="btn-simpan-petani" class="tombol-cair">
-                  Simpan Petani
-                </button>
-                <button type="button" id="btn-batal-edit-petani" class="tombol-sekunder hidden">
-                  Batal Edit
-                </button>
-              </div>
-            </form>
 
-            <form id="form-batch" class="panel">
-              <h3 id="judul-form-batch">Catat Batch Penerimaan</h3>
-              <p class="petunjuk-panel">
-                Input persen memakai skala 0 sampai 100%. Syarat lulus SNI: kadar air maks. 12,5%, kadar kotoran maks. 0,5%, nilai cacat maks. 225.
-              </p>
-
-              <div class="grid-input">
-                <div class="bidang">
-                  <label for="in-petani">Petani pemasok</label>
-                  <select id="in-petani" required></select>
-                </div>
-
-                <div class="bidang">
-                  <label for="in-tanggal">Tanggal penerimaan</label>
-                  <input id="in-tanggal" type="date" required />
-                </div>
-
-                <div class="bidang">
-                  <label for="in-berat">Berat bersih (kg)</label>
-                  <input
-                    id="in-berat"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    placeholder="Contoh: 50"
-                    required
-                  />
-                </div>
-
-                <div class="bidang">
-                  <label for="in-ukuran">Ukuran biji</label>
-                  <select id="in-ukuran">
-                    <option value="Besar">Besar</option>
-                    <option value="Sedang" selected>Sedang</option>
-                    <option value="Kecil">Kecil</option>
-                  </select>
-                </div>
-
-                <div class="bidang">
-                  <label for="in-air">Kadar air (%, skala 0 - 100)</label>
-                  <input
-                    id="in-air"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    placeholder="Contoh: 12 (lulus SNI maks. 12.5)"
-                    required
-                  />
-                </div>
-
-                <div class="bidang">
-                  <label for="in-cacat">Nilai cacat (per 300 g)</label>
-                  <input
-                    id="in-cacat"
-                    type="number"
-                    step="0.25"
-                    min="0"
-                    placeholder="Contoh: 10 (lulus SNI maks. 225)"
-                    required
-                  />
-                </div>
-
-                <div class="bidang bidang-penuh">
-                  <label for="in-kotoran">Kadar kotoran (%, skala 0 - 100)</label>
-                  <input
-                    id="in-kotoran"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    placeholder="Contoh: 0.3 (lulus SNI maks. 0.5)"
-                    required
-                  />
-                </div>
+              <div class="bidang">
+                <label for="in-ukuran">Ukuran biji</label>
+                <select id="in-ukuran">
+                  <option value="Besar">Besar</option>
+                  <option value="Sedang" selected>Sedang</option>
+                  <option value="Kecil">Kecil</option>
+                </select>
               </div>
 
-              <div id="preview" class="preview" aria-live="polite"></div>
-
-              <div class="grup-aksi-form">
-                <button type="submit" id="btn-simpan-batch" class="tombol-cair">
-                  Simpan Batch Penerimaan
-                </button>
-                <button type="button" id="btn-batal-edit-batch" class="tombol-sekunder hidden">
-                  Batal Edit
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="dua-tabel-penerimaan">
-            <div class="blok-bagian">
-              <h3>Daftar Petani</h3>
-              <div class="bungkus-tabel">
-                <table id="tabel-petani" aria-label="Daftar petani terdaftar"></table>
-              </div>
-            </div>
-
-            <div class="blok-bagian">
-              <h3>Daftar Batch Penerimaan</h3>
-              <div class="bidang baris-cari">
-                <label for="cari-batch">Cari batch penerimaan</label>
+              <div class="bidang">
+                <label for="in-air">Kadar air (%, skala 0 - 100)</label>
                 <input
-                  id="cari-batch"
-                  type="search"
-                  placeholder="Ketik ID batch, nama petani, tanggal, atau ukuran"
-                  autocomplete="off"
+                  id="in-air"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  placeholder="Contoh: 12 (lulus SNI maks. 12.5)"
+                  required
                 />
               </div>
-              <div class="bungkus-tabel">
-                <table id="tabel-batch" aria-label="Daftar batch penerimaan kopi"></table>
+
+              <div class="bidang">
+                <label for="in-cacat">Nilai cacat (per 300 g)</label>
+                <input
+                  id="in-cacat"
+                  type="number"
+                  step="0.25"
+                  min="0"
+                  placeholder="Contoh: 10 (lulus SNI maks. 225)"
+                  required
+                />
+              </div>
+
+              <div class="bidang bidang-penuh">
+                <label for="in-kotoran">Kadar kotoran (%, skala 0 - 100)</label>
+                <input
+                  id="in-kotoran"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  placeholder="Contoh: 0.3 (lulus SNI maks. 0.5)"
+                  required
+                />
               </div>
             </div>
-          </div>
+
+            <div id="preview" class="preview" aria-live="polite"></div>
+
+            <div class="grup-aksi-form">
+              <button type="submit" id="btn-simpan-batch" class="tombol-cair">
+                Simpan Batch Penerimaan
+              </button>
+              <button type="button" id="btn-batal-edit-batch" class="tombol-sekunder">
+                Batal
+              </button>
+            </div>
+          </form>
         </section>
 
         <!-- ================= GRADING ================= -->
@@ -331,17 +399,17 @@
             </div>
           </form>
 
-          <div class="blok-bagian">
-            <h3>Rekapitulasi per Kelas Mutu (Total: <span id="total-stok" class="teks-mono">0 kg</span>)</h3>
-            <div class="bungkus-tabel">
-              <table id="tabel-rekap" aria-label="Rekapitulasi stok per kelas mutu"></table>
+          <div class="dua-kolom-setara">
+            <div class="blok-bagian">
+              <h3>Rekapitulasi per Kelas Mutu (Total: <span id="total-stok" class="teks-mono">0 kg</span>)</h3>
+              <div class="bungkus-tabel">
+                <table id="tabel-rekap" aria-label="Rekapitulasi stok per kelas mutu"></table>
+              </div>
             </div>
-          </div>
 
-          <div class="blok-bagian">
-            <h3>Detail Stok per Batch</h3>
-            <div class="bungkus-tabel">
-              <table id="tabel-stok" aria-label="Detail stok per batch"></table>
+            <div class="blok-bagian">
+              <h3>Diagram Proporsi Mutu</h3>
+              <div id="diagram-stok" class="panel"></div>
             </div>
           </div>
         </section>

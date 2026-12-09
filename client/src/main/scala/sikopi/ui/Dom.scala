@@ -78,6 +78,9 @@ object Dom:
         e.appendChild(btn)
       }
 
+  def bersihkanError(id: String): Unit =
+    if el(id).classList.contains("gagal") then pesan(id, "", true)
+
   def aturTombolKirim(id: String, sedangProses: Boolean, labelNormal: String, labelProses: String): Unit =
     val btn = el(id).asInstanceOf[dom.html.Button]
     btn.disabled = sedangProses
@@ -101,11 +104,6 @@ object Dom:
         baris.map(r => r.map(c => s"<td>$c</td>").mkString("<tr>", "", "</tr>")).mkString
     s"<thead><tr>$th</tr></thead><tbody>$tbody</tbody>"
 
-  def tabelMemuat(header: List[String], keterangan: String): String =
-    val th = header.map(h => s"""<th scope="col">${escape(h)}</th>""").mkString
-    val isi = s"""<tr><td class="kosong" colspan="${header.size}">${escape(keterangan)}</td></tr>"""
-    s"<thead><tr>$th</tr></thead><tbody>$isi</tbody>"
-
   /** Tabel teks biasa: semua sel di-escape otomatis. */
   def tabel(
     header: List[String],
@@ -116,10 +114,60 @@ object Dom:
 
   def badge(g: Grade): String =
     val kelas = g match
-      case Grade.Ditolak              => "badge tolak"
-      case Grade.Mutu1 | Grade.Mutu2  => "badge"
-      case _                          => "badge menengah"
+      case Grade.Ditolak             => "badge tolak"
+      case Grade.Mutu1 | Grade.Mutu2 => "badge"
+      case _                         => "badge menengah"
     s"""<span class="$kelas">${Format.labelGrade(g)}</span>"""
 
   def hariIni(): String =
     new js.Date().toISOString().take(10)
+
+/** Pengelola modal konfirmasi (hapus / grading) dengan pemulihan fokus otomatis. */
+class ModalKonfirmasi(
+  dialogId: String,
+  teksId: String,
+  btnBatalId: String,
+  btnKonfirmasiId: String
+):
+  private var aksiTertunda: Option[() => Unit] = None
+  private var pemicu: Option[dom.html.Element] = None
+
+  private def dialogEl(): js.Dynamic =
+    dom.document.getElementById(dialogId).asInstanceOf[js.Dynamic]
+
+  def buka(teks: String, elemenPemicu: dom.html.Element)(aksi: () => Unit): Unit =
+    aksiTertunda = Some(aksi)
+    pemicu = Some(elemenPemicu)
+    Dom.el(teksId).textContent = teks
+    dialogEl().showModal()
+
+  def tutup(kembalikanFokus: Boolean = true): Unit =
+    if !kembalikanFokus then pemicu = None
+    val d = dialogEl()
+    if d.open.asInstanceOf[Boolean] then d.close()
+    aksiTertunda = None
+    pemicu.foreach(_.focus())
+    pemicu = None
+
+  def pasang(): Unit =
+    Dom.saatKlik(Dom.el(btnBatalId))(_ => tutup())
+    Dom.saatKlik(Dom.el(btnKonfirmasiId))(_ => aksiTertunda.foreach(_()))
+    Dom.el(dialogId).addEventListener("close", (_: dom.Event) => {
+      aksiTertunda = None
+      pemicu.foreach(_.focus())
+      pemicu = None
+    })
+
+object DialogHapus extends ModalKonfirmasi(
+  "dialog-hapus",
+  "teks-dialog-hapus",
+  "btn-batal-hapus",
+  "btn-konfirmasi-hapus"
+)
+
+object DialogGrading extends ModalKonfirmasi(
+  "dialog-grading",
+  "teks-dialog-grading",
+  "btn-batal-grading",
+  "btn-konfirmasi-grading"
+)

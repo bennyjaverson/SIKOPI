@@ -19,12 +19,12 @@
   --garis: #d8c8b8;
 
   /* Bilah navigasi */
-  --bilah-latar: #3b2a20;
+  --bilah-latar: #36271e;
   --bilah-teks: #ffffff;
-  --bilah-sub: #e8dcd1;
-  --bilah-aktif-latar: #6f4e37;
+  --bilah-sub: #eaded1;
+  --bilah-aktif-latar: #7a543b;
   --bilah-aktif-teks: #ffffff;
-  --bilah-garis: rgba(247, 241, 234, 0.24);
+  --bilah-garis: rgba(234, 222, 209, 0.24);
 
   /* Tombol aksi utama */
   --tombol-latar: #6f4e37;
@@ -113,7 +113,15 @@ body {
 
 /* ================= BILAH SISI / NAVIGASI (Mobile-first) ================= */
 .bilah-sisi {
-  background: var(--bilah-latar);
+  position: relative;
+  z-index: 1;
+  background-color: var(--bilah-latar);
+  background-image:
+    linear-gradient(180deg, rgba(46, 33, 25, 0.56), rgba(46, 33, 25, 0.42)),
+    url("/static/img/sikopi-sidebar.jpg");
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
   color: var(--bilah-teks);
   padding: 1rem;
   border-bottom: 3px solid var(--kopi-muda);
@@ -153,8 +161,8 @@ body {
 
 .bilah-sisi nav button {
   min-height: 44px;
-  background: transparent;
-  border: 1px solid var(--bilah-garis);
+  background: rgba(43, 30, 22, 0.58);
+  border: 1px solid rgba(214, 186, 162, 0.28);
   border-radius: 2px;
   color: var(--bilah-teks);
   text-align: left;
@@ -176,8 +184,8 @@ body {
 }
 
 .bilah-sisi nav button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--bilah-teks);
+  background: rgba(122, 84, 59, 0.42);
+  border-color: #d6baa2;
 }
 
 .bilah-sisi nav button:active {
@@ -187,7 +195,7 @@ body {
 .bilah-sisi nav button.aktif {
   background: var(--bilah-aktif-latar);
   color: var(--bilah-aktif-teks);
-  border-color: var(--bilah-aktif-latar);
+  border-color: #c59b7c;
   font-weight: 700;
 }
 
@@ -201,8 +209,10 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding-top: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  background: rgba(43, 30, 22, 0.72);
   border-top: 1px solid var(--bilah-garis);
+  border-radius: 2px;
 }
 
 .info-sni {
@@ -388,13 +398,31 @@ h3 {
 }
 
 /* ================= PANEL & FORMULIR ================= */
-.dua-kolom,
-.dua-tabel-penerimaan,
 .dua-kolom-setara {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.15rem;
   align-items: start;
+}
+
+.panel-form-sempit {
+  max-width: 560px;
+}
+
+.grup-pilih-petani {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.grup-pilih-petani select {
+  flex: 1;
+  min-width: 0;
+}
+
+.grup-pilih-petani .tombol-sekunder {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .panel {
@@ -554,8 +582,21 @@ select:focus {
   gap: 0.6rem;
 }
 
-.baris-cari {
-  margin-bottom: 0.75rem;
+.kepala-tabel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.kepala-tabel h3 {
+  margin: 0;
+}
+
+.cari-ringkas {
+  margin-bottom: 0;
+  width: 100%;
 }
 
 .aksi-tabel {
@@ -741,6 +782,98 @@ td.kosong {
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Diagram proporsi stok per mutu */
+#diagram-stok .petunjuk-panel {
+  margin: 0;
+}
+
+.wadah-donut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.bingkai-donut {
+  position: relative;
+  width: 204px;
+  height: 204px;
+  flex-shrink: 0;
+}
+
+.svg-donut {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tengah-donut {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 2rem;
+  pointer-events: none;
+}
+
+.tengah-donut span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--teks-redup);
+}
+
+.tengah-donut strong {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  color: var(--kopi);
+}
+
+.legenda-donut {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.legenda-donut li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.88rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--garis);
+}
+
+.legenda-donut li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.kotak-warna {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid rgba(43, 33, 27, 0.28);
+  flex-shrink: 0;
+}
+
+.nama-legenda {
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.nilai-legenda {
+  margin-left: auto;
+  font-size: 0.84rem;
+  color: var(--teks-redup);
+}
+
 /* ================= FOOTER & DIALOG MODAL ================= */
 .kaki-utama {
   padding: 1rem;
@@ -805,7 +938,7 @@ td.kosong {
   }
 
   .bilah-sisi nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   }
 
   main {
@@ -848,6 +981,17 @@ td.kosong {
   .grup-tombol-filter {
     grid-column: 1 / -1;
   }
+
+  .kepala-tabel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .cari-ringkas {
+    width: min(100%, 360px);
+  }
 }
 
 /* ================= BREAKPOINT TAHAP 3: DESKTOP PENUH (>= 1024px) ================= */
@@ -862,23 +1006,36 @@ td.kosong {
     flex-shrink: 0;
     position: sticky;
     top: 0;
+    z-index: 1;
     height: 100dvh;
-    padding: 1.5rem 1.15rem;
+    padding: 2rem 1.25rem 1.5rem;
     border-bottom: 0;
     border-right: 3px solid var(--kopi-muda);
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(46, 33, 25, 0.34) 0%,
+        rgba(46, 33, 25, 0.44) 48%,
+        rgba(46, 33, 25, 0.12) 100%
+      ),
+      url("/static/img/sikopi-sidebar.jpg");
+    background-position: center bottom;
+    background-size: cover;
     justify-content: space-between;
   }
 
   .kepala-merek {
+    width: 100%;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.25rem;
-    padding-bottom: 1rem;
+    gap: 0.3rem;
+    padding: 0.45rem 0 1.25rem;
   }
 
   .bilah-sisi nav {
     grid-template-columns: 1fr;
-    gap: 0.45rem;
+    gap: 0.5rem;
+    margin-top: 1.35rem;
     margin-bottom: auto;
   }
 
@@ -910,14 +1067,6 @@ td.kosong {
 
   .pita-sekunder {
     grid-column: 1 / 2;
-  }
-
-  .dua-kolom {
-    grid-template-columns: minmax(270px, 0.9fr) minmax(0, 1.85fr);
-  }
-
-  .dua-tabel-penerimaan {
-    grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.95fr);
   }
 
   .dua-kolom-setara {

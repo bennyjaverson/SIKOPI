@@ -87,6 +87,27 @@ object Penerimaan:
       }
   }
 
+  private def validasiDanBuatBatch(
+    d: DataSikopi,
+    idBatch: String,
+    input: InputBatch
+  ): Either[String, BatchKopi] = {
+    val kandidat  = BatchKopi(idBatch, input.idPetani, input.tanggal.trim, input.beratKg, input.fisik)
+    val terdaftar = d.petani.map(_.idPetani).toSet
+    val kesalahan = daftarKesalahan(kandidat, terdaftar)
+    if kesalahan.isEmpty then Right(kandidat)
+    else Left(kesalahan.mkString("; "))
+  }
+
+  //pure-function
+  def tambahPetani(d: DataSikopi, nama: String): Either[String, (DataSikopi, Petani)] = {
+    validasiNamaPetani(nama).map { bersih =>
+      val idBaru     = idBerikutnya("P", d.petani.map(_.idPetani))
+      val petaniBaru = Petani(idBaru, bersih)
+      (d.copy(petani = d.petani :+ petaniBaru), petaniBaru)
+    }
+  }
+
   //pure-function
   def ubahNamaPetani(d: DataSikopi, idPetani: String, namaBaru: String): Either[String, (DataSikopi, Petani)] = {
     if !d.petani.exists(_.idPetani == idPetani) then Left(s"Petani $idPetani tidak ditemukan")
@@ -107,18 +128,23 @@ object Penerimaan:
   }
 
   //pure-function
+  def tambahBatch(d: DataSikopi, input: InputBatch): Either[String, (DataSikopi, BatchKopi)] = {
+    val idBaru = idBerikutnya("B", d.batch.map(_.idBatch))
+    validasiDanBuatBatch(d, idBaru, input).map { batchBaru =>
+      (d.copy(batch = d.batch :+ batchBaru), batchBaru)
+    }
+  }
+
+  //pure-function
   def ubahBatch(d: DataSikopi, idBatch: String, input: InputBatch): Either[String, (DataSikopi, BatchKopi)] = {
     if !d.batch.exists(_.idBatch == idBatch) then Left(s"Batch $idBatch tidak ditemukan")
     else if d.grading.exists(_.idBatch == idBatch) then
       Left(s"Batch $idBatch sudah digrading dan tidak dapat diubah")
     else
-      val kandidat = BatchKopi(idBatch, input.idPetani, input.tanggal.trim, input.beratKg, input.fisik)
-      val idPetaniTerdaftar = d.petani.map(_.idPetani).toSet
-      val kesalahan = daftarKesalahan(kandidat, idPetaniTerdaftar)
-      if kesalahan.nonEmpty then Left(kesalahan.mkString("; "))
-      else
-        val daftarBaru = d.batch.map(b => if b.idBatch == idBatch then kandidat else b)
-        Right((d.copy(batch = daftarBaru), kandidat))
+      validasiDanBuatBatch(d, idBatch, input).map { diperbarui =>
+        val daftarBaru = d.batch.map(b => if b.idBatch == idBatch then diperbarui else b)
+        (d.copy(batch = daftarBaru), diperbarui)
+      }
   }
 
   //pure-function

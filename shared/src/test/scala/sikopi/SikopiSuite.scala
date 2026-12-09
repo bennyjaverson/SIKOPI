@@ -48,6 +48,17 @@ class SikopiSuite extends FunSuite:
     val nanBatch = BatchKopi("B003", "P001", "2026-12-05", Double.NaN, fisik(10))
     assert(!Penerimaan.validasiPenerimaan(nanBatch, Set("P001")))
 
+  test("tambahPetani dan tambahBatch"):
+    val d0 = DataSikopi()
+    val Right((d1, p1)) = Penerimaan.tambahPetani(d0, "  Pak Budi  "): @unchecked
+    assertEquals(p1, Petani("P001", "Pak Budi"))
+    assert(Penerimaan.tambahPetani(d1, "   ").isLeft)
+
+    val Right((d2, b1)) = Penerimaan.tambahBatch(d1, InputBatch("P001", "2026-12-07", 50, fisik(8))): @unchecked
+    assertEquals(b1.idBatch, "B001")
+    assertEquals(d2.batch.size, 1)
+    assert(Penerimaan.tambahBatch(d2, InputBatch("P999", "2026-12-07", 50, fisik(8))).isLeft)
+
   test("ubah & hapus petani dan batch (termasuk proteksi batch tergrading)"):
     val data = DataSikopi(
       petani = List(Petani("P001", "Pak Slamet"), Petani("P002", "Bu Sari")),
@@ -117,6 +128,21 @@ class SikopiSuite extends FunSuite:
     val b = BatchKopi("B001", "P001", "2026-12-05", 100, fisik(18))
     assertEquals(Grading.prosesGrading(aturan)(b), Grading.prosesGrading(aturan)(b))
     assertEquals(Grading.prosesGrading(aturan)(b).grade, Grade.Mutu2)
+
+  test("jalankanGrading: lolos masuk stok, ditolak tidak masuk stok, cegah duplikat"):
+    val bOk    = BatchKopi("B001", "P001", "2026-12-05", 100, fisik(8))
+    val bTolak = BatchKopi("B002", "P001", "2026-12-05", 40, fisik(5, air = 15))
+    val d0     = DataSikopi(List(Petani("P001", "Pak Budi")), List(bOk, bTolak))
+
+    val Right((d1, h1)) = Grading.jalankanGrading(aturan, d0, "B001"): @unchecked
+    assertEquals(h1.grade, Grade.Mutu1)
+    assertEquals(d1.stok, List(StokKopi("B001", Grade.Mutu1, 100)))
+    assert(Grading.jalankanGrading(aturan, d1, "B001").isLeft)
+    assert(Grading.jalankanGrading(aturan, d1, "B999").isLeft)
+
+    val Right((d2, h2)) = Grading.jalankanGrading(aturan, d1, "B002"): @unchecked
+    assertEquals(h2.grade, Grade.Ditolak)
+    assertEquals(d2.stok.size, 1)
 
   // ---------- stok ----------
   test("catatStokMasuk: batch ditolak tidak masuk stok"):
