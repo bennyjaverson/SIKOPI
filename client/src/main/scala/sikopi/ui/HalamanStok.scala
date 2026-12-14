@@ -3,6 +3,7 @@ package sikopi.ui
 import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
 import scala.scalajs.js
 import scala.util.{Failure, Success}
+import org.scalajs.dom
 import sikopi.logic.*
 import sikopi.model.*
 import Dom.*
@@ -10,7 +11,17 @@ import Dom.*
 object HalamanStok:
 
   private val headerDasbor = List("Grade", "Total Berat", "Persentase", "Proporsi")
-  private val headerStok   = List("Grade", "Total Berat", "Persentase", "Jumlah Batch")
+  private val headerStok   = List("Grade", "Total Berat", "Persentase", "Jumlah Batch", "Detail")
+  private val headerDetail = List(
+    "ID Batch", "Tanggal", "Petani", "Berat", "Kadar Air", "Nilai Cacat", "Kotoran", "Ukuran", "Harga/kg", "Total Harga"
+  )
+
+  // Data pendukung untuk rincian batch di tabel rekap stok
+  private var batchPerId: Map[String, BatchKopi]      = Map.empty
+  private var namaPetani: Map[String, String]         = Map.empty
+  private var gradingPerId: Map[String, HasilGrading] = Map.empty
+  private var stokPerGradeAktif: Map[Grade, List[StokKopi]] = Map.empty
+  private var pemicuDetail: Option[dom.html.Element] = None
 
   private def warnaGrade(g: Grade): String = g match
     case Grade.Mutu1   => "#2e7d32"
@@ -30,26 +41,80 @@ object HalamanStok:
       }
     }
 
-  /** Dipakai oleh dashboard (bar proporsi) dan halaman stok (jumlah batch). */
+  /** Tabel rekap dashboard dengan bar proporsi. */
   def tabelRekap(
     rekap: RekapStok,
-    pesanKosong: String = "Tidak ada stok yang sesuai untuk ditampilkan.",
-    pakaiJumlahBatch: Boolean = false
+    pesanKosong: String = "Tidak ada stok yang sesuai untuk ditampilkan."
   ): String =
-    val header       = if pakaiJumlahBatch then headerStok else headerDasbor
-    val jumlahBatch  = rekap.detail.groupBy(_.grade).view.mapValues(_.size).toMap
     val baris = dataRekap(rekap).map { case (g, berat, persen) =>
-      val kolomKeempat =
-        if pakaiJumlahBatch then s"""<span class="teks-mono">${jumlahBatch.getOrElse(g, 0)} batch</span>"""
-        else s"""<div class="bar" role="img" aria-label="Proporsi ${escape(Format.labelGrade(g))} sebesar ${escape(Format.persen(persen))}"><span style="width:${Format.angka(persen)}%"></span></div>"""
       List(
         badge(g),
         s"""<span class="teks-mono">${escape(Format.kg(berat))}</span>""",
         s"""<span class="teks-mono">${escape(Format.persen(persen))}</span>""",
-        kolomKeempat
+        s"""<div class="bar" role="img" aria-label="Proporsi ${escape(Format.labelGrade(g))} sebesar ${escape(Format.persen(persen))}"><span style="width:${Format.angka(persen)}%"></span></div>"""
       )
     }
-    tabelHtml(header, baris, pesanKosong)
+    tabelHtml(headerDasbor, baris, pesanKosong)
+
+  private def mono(teks: String): String =
+    s"""<span class="teks-mono">${escape(teks)}</span>"""
+
+  /** Tabel rincian batch yang membentuk stok satu kelas mutu. */
+  private def tabelDetailBatch(stokGrade: List[StokKopi]): String =
+    val baris = stokGrade.sortBy(_.idBatch).map { s =>
+      val batch   = batchPerId.get(s.idBatch)
+      val grading = gradingPerId.get(s.idBatch)
+      val petani  = batch.map(b => namaPetani.getOrElse(b.idPetani, b.idPetani)).getOrElse("-")
+      List(
+        mono(s.idBatch),
+        mono(batch.fold("-")(_.tanggal)),
+        escape(petani),
+        mono(Format.kg(s.beratKg)),
+        mono(batch.fold("-")(b => Format.persen(b.fisik.kadarAir))),
+        mono(batch.fold("-")(b => Format.angka(b.fisik.nilaiCacat))),
+        mono(batch.fold("-")(b => Format.persen(b.fisik.kadarKotoran))),
+        escape(batch.fold("-")(_.fisik.ukuran.toString)),
+        mono(grading.fold("-")(h => Format.rupiah(h.hargaPerKg))),
+        mono(grading.fold("-")(h => Format.rupiah(h.totalHarga)))
+      )
+    }
+    s"""<div class="bungkus-tabel"><table class="tabel-detail">${tabelHtml(headerDetail, baris, "Tidak ada batch.")}</table></div>"""
+
+  /** Tabel rekap halaman stok: tombol Lihat Detail membuka pop-up rincian batch per grade. */
+  private def tabelRekapStok(rekap: RekapStok, pesanKosong: String): String =
+    stokPerGradeAktif = rekap.detail.groupBy(_.grade)
+    tabelHtml(
+      headerStok,
+      dataRekap(rekap).map { case (g, berat, persen) =>
+        val label = Format.labelGrade(g)
+        List(
+          badge(g),
+          mono(Format.kg(berat)),
+          mono(Format.persen(persen)),
+          mono(s"${stokPerGradeAktif.getOrElse(g, Nil).size} batch"),
+          s"""<button type="button" class="tombol-sekunder tombol-kecil btn-detail-grade" data-grade="$g" aria-haspopup="dialog" aria-label="Lihat detail batch ${escape(label)}">Lihat Detail</button>"""
+        )
+      },
+      pesanKosong
+    )
+
+  /** Buka pop-up berisi rincian seluruh batch pada satu kelas mutu. */
+  private def bukaDetail(g: Grade, pemicu: dom.html.Element): Unit =
+    val stokGrade  = stokPerGradeAktif.getOrElse(g, Nil)
+    val totalBerat = Stok.totalStokRekursif(stokGrade)
+    val totalBeli  = stokGrade.flatMap(s => gradingPerId.get(s.idBatch)).map(_.totalHarga).sum
+    pemicuDetail = Some(pemicu)
+    el("judul-dialog-detail").innerHTML = s"Rincian Batch ${badge(g)}"
+    el("ringkasan-dialog-detail").innerHTML =
+      s"""<span>${mono(s"${stokGrade.size} batch")}</span>
+         |<span>${mono(Format.kg(totalBerat))}</span>
+         |<span>Total pembelian ${mono(Format.rupiah(totalBeli))}</span>""".stripMargin
+    el("isi-dialog-detail").innerHTML = tabelDetailBatch(stokGrade)
+    el("dialog-detail-stok").asInstanceOf[js.Dynamic].showModal()
+
+  private def tutupDetail(): Unit =
+    val d = el("dialog-detail-stok").asInstanceOf[js.Dynamic]
+    if d.open.asInstanceOf[Boolean] then d.close()
 
   /** Diagram donat SVG sederhana berdasarkan persentase berat tiap kelas mutu. */
   private def diagramDonut(rekap: RekapStok): String =
@@ -97,7 +162,7 @@ object HalamanStok:
         "Gudang belum memiliki stok masuk. Proses grading batch kopi terlebih dahulu di menu Grading & Harga."
 
     el("total-stok").textContent = Format.kg(rekap.total)
-    el("tabel-rekap").innerHTML  = tabelRekap(rekap, kosongMsg, pakaiJumlahBatch = true)
+    el("tabel-rekap").innerHTML  = tabelRekapStok(rekap, kosongMsg)
     el("diagram-stok").innerHTML = diagramDonut(rekap)
 
   def muat(): Unit =
@@ -111,20 +176,27 @@ object HalamanStok:
       .mkString("&")
     val url = if query.isEmpty then "/api/stok/rekap" else s"/api/stok/rekap?$query"
 
-    Api.get[RekapStok](url).onComplete {
-      case Success(rekap) =>
-        tampilkan(rekap)
-        pesan("pesan-stok", "", true)
-      case Failure(e) =>
-        el("total-stok").textContent  = "-"
-        el("tabel-rekap").innerHTML  = tabel(
-          headerStok,
-          Nil,
-          "Rekapitulasi stok gagal dimuat dari server. Klik Muat Ulang untuk mencoba lagi."
-        )
-        el("diagram-stok").innerHTML = """<p class="petunjuk-panel">Diagram tidak dapat ditampilkan karena data gagal dimuat.</p>"""
-        pesan("pesan-stok", s"Gagal memuat data stok (${e.getMessage}).", false, Some(() => muat()))
-    }
+    Api.get[RekapStok](url)
+      .zip(Api.get[List[BatchKopi]]("/api/batch"))
+      .zip(Api.get[List[Petani]]("/api/petani"))
+      .zip(Api.get[List[HasilGrading]]("/api/grading"))
+      .onComplete {
+        case Success((((rekap, batch), petani), grading)) =>
+          batchPerId   = batch.map(b => b.idBatch -> b).toMap
+          namaPetani   = petani.map(p => p.idPetani -> p.nama).toMap
+          gradingPerId = grading.map(h => h.idBatch -> h).toMap
+          tampilkan(rekap)
+          pesan("pesan-stok", "", true)
+        case Failure(e) =>
+          el("total-stok").textContent  = "-"
+          el("tabel-rekap").innerHTML  = tabel(
+            headerStok,
+            Nil,
+            "Rekapitulasi stok gagal dimuat dari server. Klik Muat Ulang untuk mencoba lagi."
+          )
+          el("diagram-stok").innerHTML = """<p class="petunjuk-panel">Diagram tidak dapat ditampilkan karena data gagal dimuat.</p>"""
+          pesan("pesan-stok", s"Gagal memuat data stok (${e.getMessage}).", false, Some(() => muat()))
+      }
 
   private def resetFilter(): Unit =
     setNilai("f-grade", "")
@@ -139,3 +211,19 @@ object HalamanStok:
           s"""<option value="$g">${Format.labelGrade(g)}</option>""")).mkString
     saatSubmit("form-filter")(() => muat())
     saatKlik(el("btn-reset-filter"))(_ => resetFilter())
+
+    // Pop-up rincian batch per kelas mutu
+    saatKlikDelegasi("tabel-rekap", ".btn-detail-grade") { tombol =>
+      Grade.values.find(_.toString == tombol.getAttribute("data-grade")).foreach { g =>
+        bukaDetail(g, tombol.asInstanceOf[dom.html.Element])
+      }
+    }
+    saatKlik(el("btn-tutup-detail"))(_ => tutupDetail())
+    val dialog = el("dialog-detail-stok")
+    // Klik di area gelap di luar kotak pop-up juga menutup
+    dialog.addEventListener("click", (ev: dom.Event) => if ev.target == dialog then tutupDetail())
+    // Setelah tertutup (tombol, Esc, atau klik luar), fokus kembali ke tombol pemicu
+    dialog.addEventListener("close", (_: dom.Event) => {
+      pemicuDetail.foreach(_.focus())
+      pemicuDetail = None
+    })

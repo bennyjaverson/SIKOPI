@@ -79,7 +79,7 @@ object Stok:
   //pure-function
   def ringkasan(d: DataSikopi): Ringkasan = {
     Ringkasan(
-      jumlahPetani   = d.petani.size,
+      jumlahPetani   = d.petani.count(_.aktif),
       jumlahBatch    = d.batch.size,
       belumDigrading = Penerimaan.belumDigrading(d.batch, d.grading).size,
       totalStokKg    = totalStokRekursif(d.stok),

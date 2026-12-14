@@ -33,10 +33,7 @@ object HalamanPetani:
       tersaring.map { p =>
         val jumlahBatch = jumlahBatchPerPetani.getOrElse(p.idPetani, 0)
         val tombolHapus =
-          if jumlahBatch > 0 then
-            """<button type="button" class="tombol-sekunder tombol-kecil tombol-bahaya" disabled title="Masih memiliki batch">Hapus</button>"""
-          else
-            s"""<button type="button" class="tombol-sekunder tombol-kecil tombol-bahaya btn-hapus-petani" data-id="${escape(p.idPetani)}" aria-label="Hapus petani ${escape(p.idPetani)}">Hapus</button>"""
+          s"""<button type="button" class="tombol-sekunder tombol-kecil tombol-bahaya btn-hapus-petani" data-id="${escape(p.idPetani)}" aria-label="Hapus petani ${escape(p.idPetani)}">Hapus</button>"""
         List(
           s"""<span class="teks-mono">${escape(p.idPetani)}</span>""",
           escape(p.nama),
@@ -89,7 +86,7 @@ object HalamanPetani:
       .zip(Api.get[List[BatchKopi]]("/api/batch"))
       .onComplete {
         case Success((petani, batch)) =>
-          dataPetani = petani
+          dataPetani = petani.filter(_.aktif)
           jumlahBatchPerPetani = batch.groupBy(_.idPetani).view.mapValues(_.size).toMap
           bersihkanError("pesan-petani")
           tampilkanPetani()
@@ -156,7 +153,11 @@ object HalamanPetani:
     saatKlikDelegasi("tabel-petani", ".btn-hapus-petani") { tombol =>
       val id = tombol.getAttribute("data-id")
       dataPetani.find(_.idPetani == id).foreach { p =>
-        DialogHapus.buka(s"Hapus petani ${p.idPetani} (${p.nama})?", tombol.asInstanceOf[dom.html.Element]) { () =>
+        val jumlahBatch = jumlahBatchPerPetani.getOrElse(p.idPetani, 0)
+        val catatan =
+          if jumlahBatch > 0 then s" Riwayat $jumlahBatch batch miliknya tetap tersimpan."
+          else ""
+        DialogHapus.buka(s"Hapus petani ${p.idPetani} (${p.nama})?$catatan",tombol.asInstanceOf[dom.html.Element]) { () =>
           eksekusiHapusPetani(p.idPetani)
         }
       }

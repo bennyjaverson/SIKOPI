@@ -617,9 +617,23 @@ select:focus {
   color: var(--merah);
   border-color: var(--merah-garis);
   background-image: linear-gradient(var(--merah), var(--merah));
+  background-repeat: no-repeat;
+  background-position: left;
+  background-size: 0% 100%;
+  transition:
+    background-size 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.12s ease;
 }
 
-.tombol-bahaya:hover:not(:disabled) {
+.tombol-sekunder.tombol-bahaya:hover:not(:disabled),
+.tombol-sekunder.tombol-bahaya:focus-visible {
+  background-color: var(--merah-latar);
+  background-image: linear-gradient(var(--merah), var(--merah));
+  background-repeat: no-repeat;
+  background-position: left;
+  background-size: 100% 100%;
   color: #ffffff;
   border-color: var(--merah);
 }
@@ -761,6 +775,60 @@ td.kosong {
   background: var(--merah-latar);
   color: var(--merah);
   border-color: var(--merah-garis);
+}
+
+/* Rincian batch per kelas mutu (tabel rekap stok) */
+.btn-detail-grade {
+  white-space: nowrap;
+}
+
+/* Pop-up rincian batch: lebih lebar dari dialog konfirmasi biasa */
+.dialog-konfirmasi.dialog-lebar {
+  max-width: min(1080px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+}
+
+.kepala-dialog-detail {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 3px double var(--batas-kontrol);
+}
+
+.kepala-dialog-detail h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ringkasan-dialog-detail {
+  margin: 0.45rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.88rem;
+  color: var(--teks-redup);
+}
+
+.tabel-detail th {
+  background: var(--permukaan-aksen);
+  color: var(--teks);
+  border-bottom: 1.5px solid var(--batas-kontrol);
+  font-size: 0.78rem;
+}
+
+.tabel-detail td {
+  font-size: 0.84rem;
+  padding: 0.5rem 0.7rem;
+  white-space: nowrap;
+}
+
+.tabel-detail tbody tr:hover td {
+  background: var(--krem);
 }
 
 /* Batang proporsi stok */
@@ -924,8 +992,200 @@ td.kosong {
   gap: 0.65rem;
 }
 
+/* ================= LOGIN & PERAN ================= */
+.layar-login {
+  display: none;
+}
+
+body.belum-login {
+  display: block;
+}
+
+body.belum-login .layar-login {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100dvh;
+}
+
+body.belum-login .bilah-sisi,
+body.belum-login .area-kerja,
+body.belum-login .lewati-konten {
+  display: none;
+}
+
+/* Sembunyikan layar login sejenak selagi sesi lama diperiksa (hindari kedipan) */
+body.memeriksa-sesi .layar-login {
+  visibility: hidden;
+}
+
+.sisi-merek-login {
+  background-color: var(--bilah-latar);
+  background-image:
+    linear-gradient(180deg, rgba(46, 33, 25, 0.62), rgba(46, 33, 25, 0.38)),
+    url("/static/img/sikopi-sidebar.jpg");
+  background-position: center bottom;
+  background-size: cover;
+  color: var(--bilah-teks);
+  padding: 1.5rem 1.25rem;
+  border-bottom: 3px solid var(--kopi-muda);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.isi-merek-login {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sisi-merek-login .logo {
+  font-size: clamp(2rem, 6vw, 3.2rem);
+}
+
+.slogan-login {
+  margin: 0.75rem 0 0;
+  max-width: 32ch;
+  font-size: 0.95rem;
+  color: var(--bilah-sub);
+}
+
+.sisi-merek-login .info-sni {
+  display: none;
+}
+
+.sisi-form-login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+.kartu-login {
+  width: 100%;
+  max-width: 460px;
+}
+
+.kepala-login {
+  margin-bottom: 1rem;
+}
+
+.kepala-login .stempel-dialog {
+  margin-bottom: 0.35rem;
+}
+
+.tombol-penuh {
+  width: 100%;
+}
+
+.pemisah-login {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.1rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--teks-redup);
+}
+
+.pemisah-login::before,
+.pemisah-login::after {
+  content: "";
+  flex: 1;
+  border-top: 3px double var(--garis);
+}
+
+.panel-tamu {
+  background: var(--permukaan-aksen);
+  border-top-color: var(--kopi-muda);
+}
+
+/* Info sesi & tombol keluar di bilah sisi */
+.info-sesi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.label-sesi {
+  font-size: 0.75rem;
+  color: var(--bilah-sub);
+}
+
+.nama-sesi {
+  font-size: 0.92rem;
+  color: var(--bilah-teks);
+}
+
+.tombol-keluar {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.9rem;
+  background: transparent;
+  color: var(--bilah-teks);
+  border: 1px solid rgba(214, 186, 162, 0.5);
+  border-radius: 2px;
+  font-family: var(--font-badan);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.tombol-keluar:hover {
+  background: rgba(122, 84, 59, 0.55);
+  border-color: #d6baa2;
+}
+
+/* ================= HALAMAN TAMU (PETANI / PEMASOK) ================= */
+.blok-pertama {
+  margin-top: 0;
+}
+
+.catatan-tamu {
+  margin: 0.85rem 0 0;
+  font-size: 0.88rem;
+  color: var(--teks-redup);
+  max-width: 70ch;
+}
+
+.grid-syarat {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.kartu-syarat {
+  background: var(--permukaan);
+  border: 1px solid var(--batas-kontrol);
+  border-top: 4px solid var(--kopi);
+  border-radius: 2px;
+  padding: 0.95rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.daftar-tips {
+  margin: 0;
+  padding-left: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.92rem;
+}
+
+.daftar-tips li::marker {
+  font-family: var(--font-mono);
+  color: var(--kopi-muda);
+}
+
 /* ================= BREAKPOINT TAHAP 2: TABLET & LAYAR MENENGAH (>= 640px) ================= */
 @media (min-width: 640px) {
+  .grid-syarat {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .bilah-sisi {
     padding: 1.15rem 1.5rem;
   }
@@ -1079,6 +1339,31 @@ td.kosong {
 
   .grup-tombol-filter {
     grid-column: auto;
+  }
+
+  body.belum-login .layar-login {
+    grid-template-columns: minmax(320px, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .sisi-merek-login {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 2.5rem 2.25rem 2rem;
+    border-bottom: 0;
+    border-right: 3px solid var(--kopi-muda);
+  }
+
+  .sisi-merek-login .info-sni {
+    display: block;
+  }
+
+  .sisi-form-login {
+    padding: 2.5rem;
+  }
+
+  .kaki-bilah .info-sni {
+    margin-top: 0.25rem;
   }
 }
 

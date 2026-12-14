@@ -68,8 +68,14 @@ class SikopiSuite extends FunSuite:
       ),
       grading = List(HasilGrading("B001", Grade.Mutu1, 70000L, 3500000L))
     )
-    assert(Penerimaan.hapusPetani(data, "P001").isLeft)
-    assertEquals(Penerimaan.hapusPetani(data, "P002").map(_.petani.size), Right(1))
+    // Soft delete: petani yang punya batch tetap bisa dihapus, datanya hanya ditandai tidak aktif
+    val Right(dHapus) = Penerimaan.hapusPetani(data, "P001"): @unchecked
+    assertEquals(dHapus.petani.size, 2)
+    assertEquals(dHapus.petani.find(_.idPetani == "P001").map(_.aktif), Some(false))
+    assertEquals(dHapus.batch, data.batch)
+    assert(Penerimaan.hapusPetani(dHapus, "P001").isLeft)
+    assert(Penerimaan.ubahNamaPetani(dHapus, "P001", "Baru").isLeft)
+    assertEquals(Penerimaan.hapusPetani(data, "P002").map(_.petani.count(_.aktif)), Right(1))
     assertEquals(Penerimaan.ubahNamaPetani(data, "P001", "  Pak Slamet Baru ").map(_._2.nama), Right("Pak Slamet Baru"))
 
     val inputUpdate = InputBatch("P001", "2026-12-07", 25, fisik(12))

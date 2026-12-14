@@ -12,39 +12,105 @@
     />
     <link rel="stylesheet" href="/static/style.css" />
   </head>
-  <body>
+  <body class="belum-login memeriksa-sesi">
+    <!-- ================= LAYAR LOGIN ================= -->
+    <div id="layar-login" class="layar-login">
+      <section class="sisi-merek-login" aria-hidden="true">
+        <div class="isi-merek-login">
+          <p class="logo">SIKOPI</p>
+          <p class="logo-sub">Gudang Pengepul Kopi</p>
+          <p class="slogan-login">
+            Grading mutu, penetapan harga, dan manajemen stok biji kopi sesuai acuan SNI.
+          </p>
+        </div>
+        <p class="info-sni">Acuan uji mutu: SNI 01-2907-2008</p>
+      </section>
+
+      <div class="sisi-form-login" role="region" aria-labelledby="judul-login">
+        <div class="kartu-login">
+          <div class="kepala-halaman kepala-login">
+            <div>
+              <p class="stempel-dialog">AKSES GUDANG</p>
+              <h2 id="judul-login">Masuk ke SIKOPI</h2>
+              <p class="subjudul-halaman">Pilih cara masuk sesuai peran Anda.</p>
+            </div>
+          </div>
+
+          <div id="pesan-login" class="pesan kosong" role="status" aria-live="polite"></div>
+
+          <form id="form-login" class="panel" autocomplete="on">
+            <h3>Pengepul</h3>
+            <p class="petunjuk-panel">Kelola data petani, penerimaan, grading, dan stok gudang.</p>
+            <div class="bidang">
+              <label for="in-username">Username</label>
+              <input id="in-username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required />
+            </div>
+            <div class="bidang">
+              <label for="in-password">Password</label>
+              <input id="in-password" type="password" autocomplete="current-password" required />
+            </div>
+            <button type="submit" id="btn-login" class="tombol-cair tombol-penuh">Masuk</button>
+          </form>
+
+          <div class="pemisah-login" role="separator"><span>atau</span></div>
+
+          <div class="panel panel-tamu">
+            <h3>Petani / Pemasok</h3>
+            <p class="petunjuk-panel">
+              Lihat harga beli per kelas mutu dan standar mutu SNI. Tanpa akun.
+            </p>
+            <button type="button" id="btn-login-tamu" class="tombol-sekunder tombol-penuh">
+              Masuk sebagai Petani / Tamu
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <a class="lewati-konten" href="#konten-utama">Lewati ke konten utama</a>
 
     <aside class="bilah-sisi">
       <header class="kepala-merek">
         <h1 class="logo">SIKOPI</h1>
-        <p class="logo-sub">Gudang Pengepul Kopi</p>
+        <p id="logo-sub" class="logo-sub">Gudang Pengepul Kopi</p>
       </header>
 
-      <nav aria-label="Menu modul gudang">
-        <button type="button" data-page="dashboard" class="aktif" aria-current="page">
+      <nav aria-label="Menu utama">
+        <!-- Menu pengepul -->
+        <button type="button" data-page="dashboard" data-peran="pengepul">
           <span class="nomor-menu" aria-hidden="true">01</span>
           <span>Dashboard</span>
         </button>
-        <button type="button" data-page="petani">
+        <button type="button" data-page="petani" data-peran="pengepul">
           <span class="nomor-menu" aria-hidden="true">02</span>
           <span>Data Petani</span>
         </button>
-        <button type="button" data-page="penerimaan">
+        <button type="button" data-page="penerimaan" data-peran="pengepul">
           <span class="nomor-menu" aria-hidden="true">03</span>
           <span>Penerimaan Biji Kopi</span>
         </button>
-        <button type="button" data-page="grading">
+        <button type="button" data-page="grading" data-peran="pengepul">
           <span class="nomor-menu" aria-hidden="true">04</span>
           <span>Grading &amp; Harga</span>
         </button>
-        <button type="button" data-page="stok">
+        <button type="button" data-page="stok" data-peran="pengepul">
           <span class="nomor-menu" aria-hidden="true">05</span>
           <span>Manajemen Stok</span>
+        </button>
+
+        <!-- Menu tamu (petani / pemasok) -->
+        <button type="button" data-page="tamu-harga" data-peran="tamu" class="hidden">
+          <span class="nomor-menu" aria-hidden="true">01</span>
+          <span>Harga Beli Kopi</span>
         </button>
       </nav>
 
       <div class="kaki-bilah">
+        <div class="info-sesi">
+          <span class="label-sesi">Masuk sebagai</span>
+          <strong id="nama-sesi" class="nama-sesi">-</strong>
+        </div>
+        <button type="button" id="btn-logout" class="tombol-keluar">Keluar</button>
         <p class="info-sni">Acuan uji mutu: SNI 01-2907-2008</p>
       </div>
     </aside>
@@ -52,7 +118,7 @@
     <div class="area-kerja">
       <main id="konten-utama" tabindex="-1">
         <!-- ================= DASHBOARD ================= -->
-        <section id="dashboard" class="page" aria-labelledby="judul-dashboard">
+        <section id="dashboard" data-peran="pengepul" class="page hidden" aria-labelledby="judul-dashboard">
           <div class="kepala-halaman">
             <div>
               <h2 id="judul-dashboard">Ringkasan Gudang</h2>
@@ -113,7 +179,7 @@
         </section>
 
         <!-- ================= DATA PETANI ================= -->
-        <section id="petani" class="page hidden" aria-labelledby="judul-petani">
+        <section id="petani" data-peran="pengepul" class="page hidden" aria-labelledby="judul-petani">
           <div class="kepala-halaman">
             <div>
               <h2 id="judul-petani">Data Petani</h2>
@@ -147,7 +213,7 @@
         </section>
 
         <!-- ================= FORM PETANI ================= -->
-        <section id="petani-form" class="page hidden" aria-labelledby="judul-halaman-petani-form">
+        <section id="petani-form" data-peran="pengepul" class="page hidden" aria-labelledby="judul-halaman-petani-form">
           <div class="kepala-halaman">
             <div>
               <h2 id="judul-halaman-petani-form">Tambah Petani Baru</h2>
@@ -186,7 +252,7 @@
         </section>
 
         <!-- ================= PENERIMAAN ================= -->
-        <section id="penerimaan" class="page hidden" aria-labelledby="judul-penerimaan">
+        <section id="penerimaan" data-peran="pengepul" class="page hidden" aria-labelledby="judul-penerimaan">
           <div class="kepala-halaman">
             <div>
               <h2 id="judul-penerimaan">Penerimaan Biji Kopi</h2>
@@ -220,7 +286,7 @@
         </section>
 
         <!-- ================= FORM PENERIMAAN ================= -->
-        <section id="penerimaan-form" class="page hidden" aria-labelledby="judul-halaman-penerimaan-form">
+        <section id="penerimaan-form" data-peran="pengepul" class="page hidden" aria-labelledby="judul-halaman-penerimaan-form">
           <div class="kepala-halaman">
             <div>
               <h2 id="judul-halaman-penerimaan-form">Tambah Batch Penerimaan</h2>
@@ -331,7 +397,7 @@
         </section>
 
         <!-- ================= GRADING ================= -->
-        <section id="grading" class="page hidden" aria-labelledby="judul-grading">
+        <section id="grading" data-peran="pengepul" class="page hidden" aria-labelledby="judul-grading">
           <div class="kepala-halaman">
             <div>
               <h2 id="judul-grading">Grading &amp; Penetapan Harga</h2>
@@ -368,7 +434,7 @@
         </section>
 
         <!-- ================= STOK ================= -->
-        <section id="stok" class="page hidden" aria-labelledby="judul-stok">
+        <section id="stok" data-peran="pengepul" class="page hidden" aria-labelledby="judul-stok">
           <div class="kepala-halaman">
             <div>
               <h2 id="judul-stok">Manajemen Stok</h2>
@@ -413,6 +479,57 @@
             </div>
           </div>
         </section>
+
+        <!-- ================= TAMU: HARGA BELI & STANDAR MUTU ================= -->
+        <section id="tamu-harga" data-peran="tamu" class="page hidden" aria-labelledby="judul-tamu-harga">
+          <div class="kepala-halaman">
+            <div>
+              <h2 id="judul-tamu-harga">Harga Beli Kopi</h2>
+              <p class="subjudul-halaman">
+                Harga beli gudang per kilogram untuk setiap kelas mutu biji kopi, mengacu pada SNI 01-2907-2008.
+              </p>
+            </div>
+          </div>
+
+          <div class="blok-bagian blok-pertama">
+            <h3>Syarat Umum (wajib dipenuhi semua kelas mutu)</h3>
+            <div class="grid-syarat">
+              <div class="kartu-syarat">
+                <span class="label-metrik">Kadar air</span>
+                <strong class="nilai-sekunder">maks. 12,5%</strong>
+              </div>
+              <div class="kartu-syarat">
+                <span class="label-metrik">Kadar kotoran</span>
+                <strong class="nilai-sekunder">maks. 0,5%</strong>
+              </div>
+              <div class="kartu-syarat">
+                <span class="label-metrik">Nilai cacat (sampel 300 g)</span>
+                <strong class="nilai-sekunder">maks. 225</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="blok-bagian">
+            <h3>Daftar Harga &amp; Kelas Mutu</h3>
+            <div class="bungkus-tabel">
+              <table id="tabel-harga-tamu" aria-label="Harga beli dan standar nilai cacat per kelas mutu"></table>
+            </div>
+            <p class="catatan-tamu">
+              Kelas mutu ditentukan dari nilai cacat setelah syarat umum terpenuhi. Harga akhir ditetapkan
+              setelah sampel kopi Anda diuji di gudang.
+            </p>
+          </div>
+
+          <div class="blok-bagian">
+            <h3>Tips Agar Mutu Lebih Tinggi</h3>
+            <ol class="daftar-tips panel">
+              <li>Petik buah kopi yang sudah merah matang saja.</li>
+              <li>Jemur di alas terpal atau para-para sampai kadar air di bawah 12,5%.</li>
+              <li>Sortir biji hitam, pecah, berlubang, dan berjamur sebelum dikirim.</li>
+              <li>Bersihkan dari ranting, kulit, dan tanah, lalu simpan di karung bersih yang kering.</li>
+            </ol>
+          </div>
+        </section>
       </main>
 
       <footer class="kaki-utama">
@@ -432,7 +549,21 @@
       </div>
     </dialog>
 
-    <dialog id="dialog-hapus" class="dialog-konfirmasi" aria-labelledby="judul-dialog-hapus">
+    <dialog id="dialog-detail-stok" class="dialog-konfirmasi dialog-lebar" aria-labelledby="judul-dialog-detail">
+      <div class="isi-modal">
+        <div class="kepala-dialog-detail">
+          <div>
+            <p class="stempel-dialog">RINCIAN STOK</p>
+            <h3 id="judul-dialog-detail">Rincian Batch</h3>
+            <p id="ringkasan-dialog-detail" class="ringkasan-dialog-detail"></p>
+          </div>
+          <button type="button" id="btn-tutup-detail" class="tombol-sekunder tombol-kecil" aria-label="Tutup rincian batch">Tutup</button>
+        </div>
+        <div id="isi-dialog-detail"></div>
+      </div>
+    </dialog>
+
+    <dialog id="dialog-hapus"class="dialog-konfirmasi" aria-labelledby="judul-dialog-hapus">
       <div class="isi-modal">
         <p class="stempel-dialog">KONFIRMASI HAPUS</p>
         <h3 id="judul-dialog-hapus">Hapus data terpilih?</h3>

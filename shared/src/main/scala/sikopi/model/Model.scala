@@ -11,7 +11,9 @@ enum Grade derives ReadWriter:
   case Mutu1, Mutu2, Mutu3, Mutu4a, Mutu4b, Mutu5, Mutu6, Ditolak
 
 //immutability
-case class Petani(idPetani: String, nama: String) derives ReadWriter
+// aktif = false berarti petani sudah dihapus (soft delete): datanya tetap disimpan
+// agar riwayat batch miliknya masih bisa ditelusuri.
+case class Petani(idPetani: String, nama: String, aktif: Boolean = true) derives ReadWriter
 
 //immutability
 case class ParameterFisik(
@@ -72,6 +74,15 @@ case class DataSikopi(
 
 // Bentuk data request dan response API
 case class InputPetani(nama: String) derives ReadWriter
+
+// Peran pengguna: Pengepul mengelola gudang, Tamu (petani/pemasok) hanya melihat info harga & mutu
+//immutability
+enum Peran derives ReadWriter:
+  case Pengepul, Tamu
+
+case class InputLogin(username: String, password: String) derives ReadWriter
+
+case class InfoSesi(peran: Peran, nama: String) derives ReadWriter
 
 case class InputBatch(
   idPetani: String,

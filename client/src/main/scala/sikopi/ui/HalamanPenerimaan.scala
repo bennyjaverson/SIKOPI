@@ -54,8 +54,10 @@ object HalamanPenerimaan:
         previewEl.innerHTML =
           s"Perkiraan mutu: ${badge(grade)} | Harga: <strong>${Format.rupiah(harga)}/kg</strong> | Estimasi total: <strong>${Format.rupiah(total)}</strong>"
 
-  private def isiPilihanPetani(petani: List[Petani], pilihId: Option[String] = None): Unit =
+  private def isiPilihanPetani(semuaPetani: List[Petani], pilihId: Option[String] = None): Unit =
     val targetPilihan = pilihId.getOrElse(nilai("in-petani"))
+    // Petani yang sudah dihapus tidak ditawarkan, kecuali sedang dipakai batch yang diedit.
+    val petani = semuaPetani.filter(p => p.aktif || pilihId.contains(p.idPetani))
     el("in-petani").innerHTML =
       if petani.isEmpty then
         """<option value="">Belum ada petani (daftar di menu Data Petani)</option>"""

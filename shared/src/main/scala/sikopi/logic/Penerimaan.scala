@@ -90,10 +90,12 @@ object Penerimaan:
   private def validasiDanBuatBatch(
     d: DataSikopi,
     idBatch: String,
-    input: InputBatch
+    input: InputBatch,
+    petaniLama: Option[String] = None
   ): Either[String, BatchKopi] = {
     val kandidat  = BatchKopi(idBatch, input.idPetani, input.tanggal.trim, input.beratKg, input.fisik)
-    val terdaftar = d.petani.map(_.idPetani).toSet
+    // Hanya petani aktif yang boleh dipakai; saat mengubah batch, petani lamanya tetap diizinkan.
+    val terdaftar = d.petani.filter(_.aktif).map(_.idPetani).toSet ++ petaniLama
     val kesalahan = daftarKesalahan(kandidat, terdaftar)
     if kesalahan.isEmpty then Right(kandidat)
     else Left(kesalahan.mkString("; "))
@@ -110,7 +112,7 @@ object Penerimaan:
 
   //pure-function
   def ubahNamaPetani(d: DataSikopi, idPetani: String, namaBaru: String): Either[String, (DataSikopi, Petani)] = {
-    if !d.petani.exists(_.idPetani == idPetani) then Left(s"Petani $idPetani tidak ditemukan")
+    if !d.petani.exists(p => p.idPetani == idPetani && p.aktif) then Left(s"Petani $idPetani tidak ditemukan")
     else
       validasiNamaPetani(namaBaru).map { bersih =>
         val diperbarui = Petani(idPetani, bersih)
@@ -121,10 +123,9 @@ object Penerimaan:
 
   //pure-function
   def hapusPetani(d: DataSikopi, idPetani: String): Either[String, DataSikopi] = {
-    if !d.petani.exists(_.idPetani == idPetani) then Left(s"Petani $idPetani tidak ditemukan")
-    else if d.batch.exists(_.idPetani == idPetani) then
-      Left(s"Petani $idPetani tidak dapat dihapus karena masih memiliki data batch")
-    else Right(d.copy(petani = d.petani.filterNot(_.idPetani == idPetani)))
+    // Soft delete: petani ditandai tidak aktif, data & batch miliknya tetap tersimpan
+    if !d.petani.exists(p => p.idPetani == idPetani && p.aktif) then Left(s"Petani $idPetani tidak ditemukan")
+    else Right(d.copy(petani = d.petani.map(p => if p.idPetani == idPetani then p.copy(aktif = false) else p)))
   }
 
   //pure-function
@@ -141,7 +142,8 @@ object Penerimaan:
     else if d.grading.exists(_.idBatch == idBatch) then
       Left(s"Batch $idBatch sudah digrading dan tidak dapat diubah")
     else
-      validasiDanBuatBatch(d, idBatch, input).map { diperbarui =>
+      val petaniLama = d.batch.find(_.idBatch == idBatch).map(_.idPetani)
+      validasiDanBuatBatch(d, idBatch, input, petaniLama).map { diperbarui =>
         val daftarBaru = d.batch.map(b => if b.idBatch == idBatch then diperbarui else b)
         (d.copy(batch = daftarBaru), diperbarui)
       }

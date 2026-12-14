@@ -11,6 +11,9 @@ object Api:
 
   given ExecutionContext = JSExecutionContext.queue
 
+  /** Dipanggil saat server membalas 401 (sesi habis / belum login). Diisi oleh Sesi. */
+  var saatTidakTerautentikasi: () => Unit = () => ()
+
   // ---------- request ----------
 
   def get[A: Reader](url: String): Future[A] =
@@ -43,7 +46,9 @@ object Api:
   private def bacaRespons[A: Reader](resp: dom.Response): Future[A] =
     resp.text().toFuture.flatMap { teks =>
       if resp.ok then Future.fromTry(Try(read[A](teks)))
-      else Future.failed(new Exception(pesanError(teks, resp.status)))
+      else
+        if resp.status == 401 then saatTidakTerautentikasi()
+        Future.failed(new Exception(pesanError(teks, resp.status)))
     }
 
   private def pesanError(teks: String, status: Int): String =

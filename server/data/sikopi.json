@@ -6,11 +6,25 @@
     },
     {
       "idPetani": "P002",
-      "nama": "Hytam"
+      "nama": "Hytam",
+      "aktif": false
     },
     {
       "idPetani": "P003",
       "nama": "Davina"
+    },
+    {
+      "idPetani": "P004",
+      "nama": "Benny"
+    },
+    {
+      "idPetani": "P005",
+      "nama": "Hytam",
+      "aktif": false
+    },
+    {
+      "idPetani": "P006",
+      "nama": "Atha"
     }
   ],
   "batch": [
@@ -85,6 +99,18 @@
         "kadarKotoran": 0.4,
         "ukuran": "Sedang"
       }
+    },
+    {
+      "idBatch": "B007",
+      "idPetani": "P006",
+      "tanggal": "2026-12-14",
+      "beratKg": 300,
+      "fisik": {
+        "kadarAir": 10,
+        "nilaiCacat": 20,
+        "kadarKotoran": 0.2,
+        "ukuran": "Besar"
+      }
     }
   ],
   "grading": [
@@ -123,6 +149,12 @@
       "grade": "Mutu2",
       "hargaPerKg": 66000,
       "totalHarga": 33000000
+    },
+    {
+      "idBatch": "B007",
+      "grade": "Mutu2",
+      "hargaPerKg": 66000,
+      "totalHarga": 19800000
     }
   ],
   "stok": [
@@ -150,6 +182,11 @@
       "idBatch": "B006",
       "grade": "Mutu2",
       "beratKg": 500
+    },
+    {
+      "idBatch": "B007",
+      "grade": "Mutu2",
+      "beratKg": 300
     }
   ]
 }
