@@ -1378,3 +1378,66 @@ body.memeriksa-sesi .layar-login {
     scroll-behavior: auto !important;
   }
 }
+
+/* ================= LOGIN: KARTU DI TENGAH, LATAR COKLAT POLOS ================= */
+body.belum-login .layar-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
+  min-height: 100dvh;
+  background: var(--bilah-latar);
+  background-image:
+    linear-gradient(rgba(46, 33, 25, 0.6), rgba(46, 33, 25, 0.3)),
+    url("/static/img/sikopi-sidebar.jpg");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+/* Blok merek tidak lagi jadi kolom sendiri: isinya ikut ditata di tengah */
+.sisi-merek-login {
+  display: contents;
+}
+
+.isi-merek-login {
+  align-items: center;
+  text-align: center;
+}
+
+.slogan-login {
+  max-width: 40ch;
+  margin-inline: auto;
+}
+
+.sisi-merek-login .info-sni {
+  display: block;
+  order: 3;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--bilah-sub);
+  text-align: center;
+}
+
+.sisi-form-login {
+  width: 100%;
+  max-width: 500px;
+  padding: 0;
+}
+
+.kartu-login {
+  max-width: none;
+  padding: 1.75rem 1.5rem;
+  background: var(--krem);
+  border-top: 4px solid var(--kopi-muda);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+@media (min-width: 640px) {
+  .kartu-login {
+    padding: 1.25rem 2.25rem 1.5rem;
+  }
+}
