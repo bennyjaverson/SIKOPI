@@ -3,8 +3,6 @@ package sikopi.ui
 import sikopi.logic.*
 import sikopi.model.*
 import Dom.*
-
-/** Halaman untuk peran Tamu (petani / pemasok): hanya informasi, tidak mengubah data gudang. */
 object HalamanTamu:
 
   private val hargaPer: Grade => Long = Grading.tentukanHarga(AturanHarga.standar)
@@ -29,7 +27,6 @@ object HalamanTamu:
     case Grade.Mutu6   => "150,25 - 225"
     case Grade.Ditolak => "> 225 / syarat umum tidak terpenuhi"
 
-  /** Satu tabel: kelas mutu, syarat nilai cacat, harga beli, dan keterangan. */
   private def tampilkanHarga(): Unit =
     el("tabel-harga-tamu").innerHTML = tabelHtml(
       List("Kelas Mutu", "Nilai Cacat (per 300 g)", "Harga Beli/kg", "Keterangan"),
@@ -43,6 +40,5 @@ object HalamanTamu:
       }
     )
 
-  /** Isi halaman bersifat statis (dari aturan di modul shared), cukup dirender sekali. */
   def pasang(): Unit =
     tampilkanHarga()

@@ -54,14 +54,11 @@ object JsonStore:
     Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING)
     cache(target) = CacheEntry(Files.getLastModifiedTime(target), Files.size(target), data)
 
-  /** Baca → ubah → tulis dalam satu kunci pada path tertentu. */
   def ubahPada[A](path: Path)(f: DataSikopi => (DataSikopi, A)): A = synchronized:
     val lama          = muat(path)
     val (baru, hasil) = f(lama)
     if baru != lama then simpan(baru, path)
     hasil
-
-  /** Baca → ubah → tulis dalam satu kunci.
-    * f harus pure: data lama → (data baru, hasil). Efek samping hanya di sini. */
+    
   def ubah[A](f: DataSikopi => (DataSikopi, A)): A =
     ubahPada(defaultPath)(f)

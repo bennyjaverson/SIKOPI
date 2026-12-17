@@ -15,7 +15,6 @@ object Dom:
       throw new NoSuchElementException(s"Elemen DOM #$id tidak ditemukan")
     )
 
-  /** Nilai dari <input> atau <select>. */
   def nilai(id: String): String =
     maybeEl(id)
       .map(_.asInstanceOf[js.Dynamic].value.asInstanceOf[String])
@@ -90,7 +89,6 @@ object Dom:
     s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
       .replace("\"", "&quot;").replace("'", "&#39;")
 
-  /** Tabel dengan isi sel berupa HTML (wajib di-escape oleh pemanggil). */
   def tabelHtml(
     header: List[String],
     baris: List[List[String]],
@@ -104,7 +102,6 @@ object Dom:
         baris.map(r => r.map(c => s"<td>$c</td>").mkString("<tr>", "", "</tr>")).mkString
     s"<thead><tr>$th</tr></thead><tbody>$tbody</tbody>"
 
-  /** Tabel teks biasa: semua sel di-escape otomatis. */
   def tabel(
     header: List[String],
     baris: List[List[String]],
@@ -121,8 +118,7 @@ object Dom:
 
   def hariIni(): String =
     new js.Date().toISOString().take(10)
-
-/** Pengelola modal konfirmasi (hapus / grading) dengan pemulihan fokus otomatis. */
+    
 class ModalKonfirmasi(
   dialogId: String,
   teksId: String,

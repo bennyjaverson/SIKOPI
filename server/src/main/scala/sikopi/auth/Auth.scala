@@ -38,13 +38,8 @@ object HashPassword:
         catch case _: Exception => false
       case _ => false
 
-/** Satu-satunya akun pengepul. Dibaca dari environment variable:
-  *   SIKOPI_USER       (default: pengepul)
-  *   SIKOPI_PASS_HASH  (hasil `sbt "server/runMain sikopi.auth.BuatHash <password>"`)
-  * Jika SIKOPI_PASS_HASH kosong, dipakai password bawaan pengembangan "sikopi123". */
 final case class AkunPengepul(username: String, hashPassword: String):
   def verifikasi(user: String, password: String): Boolean =
-    // Hash tetap dihitung walau username salah supaya waktu respons serupa
     val passCocok = HashPassword.cocok(password, hashPassword)
     val userCocok = MessageDigest.isEqual(user.trim.getBytes("UTF-8"), username.getBytes("UTF-8"))
     passCocok && userCocok
@@ -62,8 +57,6 @@ object AkunPengepul:
             s"'$passwordBawaan' (username '$user'). Ganti sebelum dipakai sungguhan."
         )
         AkunPengepul(user, HashPassword.buat(passwordBawaan))
-
-/** Penyimpanan sesi login di memori (hilang saat server restart). */
 final class PenyimpanSesi(durasiMs: Long, sekarang: () => Long = () => System.currentTimeMillis()):
   private case class Sesi(peran: Peran, kedaluwarsa: Long)
   private val sesi  = new ConcurrentHashMap[String, Sesi]()
@@ -86,9 +79,6 @@ final class PenyimpanSesi(durasiMs: Long, sekarang: () => Long = () => System.cu
 
   def hapus(token: String): Unit =
     sesi.remove(token)
-
-/** Membatasi percobaan login gagal: setelah `maksGagal` kali dalam `jendelaMs`,
-  * login pengepul dikunci sampai jendela waktu itu lewat. */
 final class PembatasLogin(maksGagal: Int, jendelaMs: Long, sekarang: () => Long = () => System.currentTimeMillis()):
   private var gagal: List[Long] = Nil
 
@@ -106,8 +96,6 @@ final class PembatasLogin(maksGagal: Int, jendelaMs: Long, sekarang: () => Long 
 
   def reset(): Unit = synchronized:
     gagal = Nil
-
-/** Aturan akses endpoint: None = boleh, Some((status, pesan)) = ditolak. */
 object Akses:
   //pure-function
   def periksa(peran: Option[Peran], diizinkan: Set[Peran]): Option[(Int, String)] =
@@ -115,8 +103,6 @@ object Akses:
       case None                              => Some((401, "Sesi berakhir atau belum login. Silakan masuk terlebih dahulu."))
       case Some(p) if diizinkan.contains(p)  => None
       case Some(_)                           => Some((403, "Akses ditolak: fitur ini hanya untuk pengepul."))
-
-/** Alat bantu membuat nilai SIKOPI_PASS_HASH dari password pilihan. */
 object BuatHash:
   def main(args: Array[String]): Unit =
     args.headOption match

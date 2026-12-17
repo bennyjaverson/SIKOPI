@@ -16,7 +16,6 @@ object HalamanStok:
     "ID Batch", "Tanggal", "Petani", "Berat", "Kadar Air", "Nilai Cacat", "Kotoran", "Ukuran", "Harga/kg", "Total Harga"
   )
 
-  // Data pendukung untuk rincian batch di tabel rekap stok
   private var batchPerId: Map[String, BatchKopi]      = Map.empty
   private var namaPetani: Map[String, String]         = Map.empty
   private var gradingPerId: Map[String, HasilGrading] = Map.empty
@@ -41,7 +40,6 @@ object HalamanStok:
       }
     }
 
-  /** Tabel rekap dashboard dengan bar proporsi. */
   def tabelRekap(
     rekap: RekapStok,
     pesanKosong: String = "Tidak ada stok yang sesuai untuk ditampilkan."
@@ -59,7 +57,6 @@ object HalamanStok:
   private def mono(teks: String): String =
     s"""<span class="teks-mono">${escape(teks)}</span>"""
 
-  /** Tabel rincian batch yang membentuk stok satu kelas mutu. */
   private def tabelDetailBatch(stokGrade: List[StokKopi]): String =
     val baris = stokGrade.sortBy(_.idBatch).map { s =>
       val batch   = batchPerId.get(s.idBatch)
@@ -80,7 +77,6 @@ object HalamanStok:
     }
     s"""<div class="bungkus-tabel"><table class="tabel-detail">${tabelHtml(headerDetail, baris, "Tidak ada batch.")}</table></div>"""
 
-  /** Tabel rekap halaman stok: tombol Lihat Detail membuka pop-up rincian batch per grade. */
   private def tabelRekapStok(rekap: RekapStok, pesanKosong: String): String =
     stokPerGradeAktif = rekap.detail.groupBy(_.grade)
     tabelHtml(
@@ -98,7 +94,6 @@ object HalamanStok:
       pesanKosong
     )
 
-  /** Buka pop-up berisi rincian seluruh batch pada satu kelas mutu. */
   private def bukaDetail(g: Grade, pemicu: dom.html.Element): Unit =
     val stokGrade  = stokPerGradeAktif.getOrElse(g, Nil)
     val totalBerat = Stok.totalStokRekursif(stokGrade)
@@ -116,13 +111,11 @@ object HalamanStok:
     val d = el("dialog-detail-stok").asInstanceOf[js.Dynamic]
     if d.open.asInstanceOf[Boolean] then d.close()
 
-  /** Diagram donat SVG sederhana berdasarkan persentase berat tiap kelas mutu. */
   private def diagramDonut(rekap: RekapStok): String =
     val irisan = dataRekap(rekap).filter { case (_, berat, _) => berat > 0 }
     if rekap.total <= 0 || irisan.isEmpty then
       """<p class="petunjuk-panel">Belum ada data stok untuk divisualisasikan.</p>"""
     else
-      // pathLength="100" membuat keliling = 100 agar nilai persen bisa dipakai langsung
       val posisiAwal = irisan.scanLeft(0.0)((acc, item) => acc + item._3)
       val segmen = irisan.zip(posisiAwal).map { case ((g, berat, persen), posisi) =>
         val label = Format.labelGrade(g)
@@ -169,7 +162,6 @@ object HalamanStok:
     el("tabel-rekap").innerHTML  = tabel(headerStok, Nil, "Memuat rekapitulasi stok...")
     el("diagram-stok").innerHTML = """<p class="petunjuk-panel">Memuat diagram proporsi...</p>"""
 
-    //chaining
     val query = List("grade" -> nilai("f-grade"), "dari" -> nilai("f-dari"), "sampai" -> nilai("f-sampai"))
       .filter { case (_, v) => v.nonEmpty }
       .map { case (k, v) => s"$k=${js.URIUtils.encodeURIComponent(v)}" }
@@ -212,7 +204,6 @@ object HalamanStok:
     saatSubmit("form-filter")(() => muat())
     saatKlik(el("btn-reset-filter"))(_ => resetFilter())
 
-    // Pop-up rincian batch per kelas mutu
     saatKlikDelegasi("tabel-rekap", ".btn-detail-grade") { tombol =>
       Grade.values.find(_.toString == tombol.getAttribute("data-grade")).foreach { g =>
         bukaDetail(g, tombol.asInstanceOf[dom.html.Element])
@@ -220,9 +211,7 @@ object HalamanStok:
     }
     saatKlik(el("btn-tutup-detail"))(_ => tutupDetail())
     val dialog = el("dialog-detail-stok")
-    // Klik di area gelap di luar kotak pop-up juga menutup
     dialog.addEventListener("click", (ev: dom.Event) => if ev.target == dialog then tutupDetail())
-    // Setelah tertutup (tombol, Esc, atau klik luar), fokus kembali ke tombol pemicu
     dialog.addEventListener("close", (_: dom.Event) => {
       pemicuDetail.foreach(_.focus())
       pemicuDetail = None

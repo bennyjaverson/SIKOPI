@@ -5,16 +5,11 @@ import scala.concurrent.{ExecutionContext, Future}
 import scala.scalajs.concurrent.JSExecutionContext
 import scala.util.Try
 import upickle.default.*
-
-/** Komunikasi client ↔ server (REST API Cask). */
 object Api:
 
   given ExecutionContext = JSExecutionContext.queue
 
-  /** Dipanggil saat server membalas 401 (sesi habis / belum login). Diisi oleh Sesi. */
   var saatTidakTerautentikasi: () => Unit = () => ()
-
-  // ---------- request ----------
 
   def get[A: Reader](url: String): Future[A] =
     dom.fetch(url).toFuture.flatMap(bacaRespons[A])
@@ -30,8 +25,6 @@ object Api:
 
   def postKosong[A: Reader](url: String): Future[A] =
     post[Map[String, String], A](url, Map.empty)
-
-  // ---------- helper ----------
 
   private def buatRequest(metode: dom.HttpMethod, isiJson: Option[String]): dom.RequestInit =
     val header = new dom.Headers()

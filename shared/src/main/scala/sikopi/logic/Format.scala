@@ -4,19 +4,16 @@ import sikopi.model.Grade
 
 object Format:
 
-  //rekursi
   private def pisahRibuan(teks: String): String = {
     if teks.length <= 3 then teks
     else pisahRibuan(teks.dropRight(3)) + "." + teks.takeRight(3)
   }
 
-  //rekursi
   def rupiah(n: Long): String = {
     if n < 0 then "-Rp " + pisahRibuan((-n).toString)
     else "Rp " + pisahRibuan(n.toString)
   }
 
-  // Membulatkan 2 angka di belakang koma
   def angka(d: Double): String = {
     val hasilBulat = math.round(d * 100) / 100.0
     if hasilBulat == hasilBulat.floor then hasilBulat.toLong.toString
@@ -35,3 +32,4 @@ object Format:
     if g == Grade.Ditolak then "Ditolak"
     else g.toString.replace("Mutu", "Mutu ")
   }
+  

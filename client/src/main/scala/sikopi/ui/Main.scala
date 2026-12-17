@@ -19,7 +19,6 @@ object Main:
   )
 
   def buka(id: String): Unit = {
-    // Halaman di luar hak akses peran aktif dialihkan ke halaman awal peran tersebut
     val tujuan =
       if Sesi.bolehBuka(id) then Some(id)
       else Sesi.peran.map(Sesi.halamanAwal)

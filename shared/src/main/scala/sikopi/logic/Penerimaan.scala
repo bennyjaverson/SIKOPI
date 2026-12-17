@@ -24,7 +24,6 @@ object Penerimaan:
   private def finite(d: Double): Boolean =
     !d.isNaN && !d.isInfinite
 
-  //pure-function
   def daftarKesalahan(b: BatchKopi, petaniTerdaftar: Set[String]): List[String] = {
     val tgl = b.tanggal.trim
     val salahTanggal =
@@ -48,12 +47,10 @@ object Penerimaan:
     ).flatten
   }
 
-  //pure-function
   def validasiPenerimaan(b: BatchKopi, petaniTerdaftar: Set[String]): Boolean = {
     daftarKesalahan(b, petaniTerdaftar).isEmpty
   }
 
-  //pure-function
   def validasiNamaPetani(nama: String): Either[String, String] = {
     val bersih = nama.trim
     if bersih.isEmpty then Left("Nama petani wajib diisi")
@@ -61,19 +58,16 @@ object Penerimaan:
     else Right(bersih)
   }
 
-  //pure-function
   def idBerikutnya(prefix: String, ids: List[String]): String = {
     val maks = ids.flatMap(_.stripPrefix(prefix).toIntOption).maxOption.getOrElse(0)
     f"$prefix${maks + 1}%03d"
   }
 
-  //koleksi
   def belumDigrading(batch: List[BatchKopi], grading: List[HasilGrading]): List[BatchKopi] = {
     val sudahDigrading = grading.map(_.idBatch).toSet
     batch.filterNot(b => sudahDigrading.contains(b.idBatch))
   }
 
-  //koleksi
   def cariBatch(batch: List[BatchKopi], petani: List[Petani], kataKunci: String): List[BatchKopi] = {
     val q = kataKunci.trim.toLowerCase
     if q.isEmpty then batch
@@ -94,14 +88,12 @@ object Penerimaan:
     petaniLama: Option[String] = None
   ): Either[String, BatchKopi] = {
     val kandidat  = BatchKopi(idBatch, input.idPetani, input.tanggal.trim, input.beratKg, input.fisik)
-    // Hanya petani aktif yang boleh dipakai; saat mengubah batch, petani lamanya tetap diizinkan.
     val terdaftar = d.petani.filter(_.aktif).map(_.idPetani).toSet ++ petaniLama
     val kesalahan = daftarKesalahan(kandidat, terdaftar)
     if kesalahan.isEmpty then Right(kandidat)
     else Left(kesalahan.mkString("; "))
   }
 
-  //pure-function
   def tambahPetani(d: DataSikopi, nama: String): Either[String, (DataSikopi, Petani)] = {
     validasiNamaPetani(nama).map { bersih =>
       val idBaru     = idBerikutnya("P", d.petani.map(_.idPetani))
@@ -110,7 +102,6 @@ object Penerimaan:
     }
   }
 
-  //pure-function
   def ubahNamaPetani(d: DataSikopi, idPetani: String, namaBaru: String): Either[String, (DataSikopi, Petani)] = {
     if !d.petani.exists(p => p.idPetani == idPetani && p.aktif) then Left(s"Petani $idPetani tidak ditemukan")
     else
@@ -121,14 +112,11 @@ object Penerimaan:
       }
   }
 
-  //pure-function
   def hapusPetani(d: DataSikopi, idPetani: String): Either[String, DataSikopi] = {
-    // Soft delete: petani ditandai tidak aktif, data & batch miliknya tetap tersimpan
     if !d.petani.exists(p => p.idPetani == idPetani && p.aktif) then Left(s"Petani $idPetani tidak ditemukan")
     else Right(d.copy(petani = d.petani.map(p => if p.idPetani == idPetani then p.copy(aktif = false) else p)))
   }
 
-  //pure-function
   def tambahBatch(d: DataSikopi, input: InputBatch): Either[String, (DataSikopi, BatchKopi)] = {
     val idBaru = idBerikutnya("B", d.batch.map(_.idBatch))
     validasiDanBuatBatch(d, idBaru, input).map { batchBaru =>
@@ -136,7 +124,6 @@ object Penerimaan:
     }
   }
 
-  //pure-function
   def ubahBatch(d: DataSikopi, idBatch: String, input: InputBatch): Either[String, (DataSikopi, BatchKopi)] = {
     if !d.batch.exists(_.idBatch == idBatch) then Left(s"Batch $idBatch tidak ditemukan")
     else if d.grading.exists(_.idBatch == idBatch) then
@@ -149,7 +136,6 @@ object Penerimaan:
       }
   }
 
-  //pure-function
   def hapusBatch(d: DataSikopi, idBatch: String): Either[String, DataSikopi] = {
     if !d.batch.exists(_.idBatch == idBatch) then Left(s"Batch $idBatch tidak ditemukan")
     else if d.grading.exists(_.idBatch == idBatch) then

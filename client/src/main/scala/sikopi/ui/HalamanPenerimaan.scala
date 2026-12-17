@@ -41,7 +41,6 @@ object HalamanPenerimaan:
     else
       val f     = bacaFisik()
       val grade = Grading.tentukanGrade(f)
-      //composition
       val harga = Grading.rekomendasiHarga(AturanHarga.standar)(f)
       val total = Grading.hitungTotalHarga(angka("in-berat"), harga)
       if grade == Grade.Ditolak then
@@ -56,7 +55,6 @@ object HalamanPenerimaan:
 
   private def isiPilihanPetani(semuaPetani: List[Petani], pilihId: Option[String] = None): Unit =
     val targetPilihan = pilihId.getOrElse(nilai("in-petani"))
-    // Petani yang sudah dihapus tidak ditawarkan, kecuali sedang dipakai batch yang diedit.
     val petani = semuaPetani.filter(p => p.aktif || pilihId.contains(p.idPetani))
     el("in-petani").innerHTML =
       if petani.isEmpty then
@@ -203,7 +201,6 @@ object HalamanPenerimaan:
         pesan("pesan-penerimaan", e.getMessage, false)
     }
 
-  /** Dipanggil sekali saat aplikasi mulai. */
   def pasang(): Unit =
     setNilai("in-tanggal", hariIni())
     idInputFisik.foreach { id =>

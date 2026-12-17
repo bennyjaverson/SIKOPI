@@ -15,7 +15,6 @@ object Main extends cask.MainRoutes:
     if Files.isDirectory(Paths.get("static")) then "static"
     else "server/static"
 
-  // ---------- autentikasi ----------
   private val namaCookie    = "sikopi_sesi"
   private val durasiSesiMs  = 8L * 60 * 60 * 1000 // 8 jam
   private val akunPengepul  = AkunPengepul.dariEnv()
@@ -42,7 +41,6 @@ object Main extends cask.MainRoutes:
   private def cookieSesi(token: String, maxAgeDetik: Long): (String, String) =
     "Set-Cookie" -> s"$namaCookie=$token; Path=/; HttpOnly; SameSite=Strict; Max-Age=$maxAgeDetik"
 
-  /** Jalankan aksi hanya jika peran pengguna termasuk yang diizinkan. */
   private def dengan(req: cask.Request, diizinkan: Set[Peran])(aksi: => cask.Response[String]): cask.Response[String] =
     Akses.periksa(peranDari(req), diizinkan) match
       case None                  => aksi
@@ -51,7 +49,6 @@ object Main extends cask.MainRoutes:
   private def pengepul(req: cask.Request)(aksi: => cask.Response[String]): cask.Response[String] =
     dengan(req, hanyaPengepul)(aksi)
 
-  // ---------- helper respons ----------
   private def json[A: Writer](data: A, status: Int = 200, headerTambahan: Seq[(String, String)] = Nil): cask.Response[String] =
     cask.Response(
       write(data),

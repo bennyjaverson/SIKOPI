@@ -5,8 +5,6 @@ import scala.util.{Failure, Success}
 import org.scalajs.dom
 import sikopi.model.*
 import Dom.*
-
-/** Login, logout, dan penyesuaian tampilan sesuai peran (Pengepul / Tamu). */
 object Sesi:
 
   private var peranAktif: Option[Peran] = None
@@ -21,7 +19,6 @@ object Sesi:
     case Peran.Pengepul => "dashboard"
     case Peran.Tamu     => "tamu-harga"
 
-  /** Halaman (section.page) boleh dibuka oleh peran aktif? */
   def bolehBuka(idHalaman: String): Boolean =
     peranAktif.exists { p =>
       Option(dom.document.getElementById(idHalaman))
@@ -96,7 +93,6 @@ object Sesi:
       tampilkanLogin()
     }
 
-  /** Cek sesi yang masih tersimpan di cookie saat halaman dibuka. */
   def mulai(): Unit =
     Api.get[InfoSesi]("/api/me").onComplete {
       case Success(info) => terapkan(info)
@@ -104,7 +100,6 @@ object Sesi:
     }
 
   def pasang(): Unit =
-    // Sesi habis di tengah pemakaian: kembali ke layar login
     Api.saatTidakTerautentikasi = () =>
       if peranAktif.isDefined then
         tampilkanLogin(Some("Sesi Anda sudah berakhir. Silakan masuk kembali."))
